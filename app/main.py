@@ -9,8 +9,12 @@ from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 from app.db import get_db
+from app.routers.auth import router as auth_router
+from app.routers.commerce import router as commerce_router
 
-app = FastAPI(title="Twiggy Genie API", version="0.1.0")
+app = FastAPI(title="Twiggy Genie API", version="0.2.0")
+app.include_router(auth_router)
+app.include_router(commerce_router)
 
 
 @app.get("/")
@@ -43,6 +47,5 @@ async def health_sse() -> StreamingResponse:
     return StreamingResponse(
         event_stream(),
         media_type="text/event-stream",
-        # Prevents proxy buffering from holding SSE chunks until stream close.
         headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
     )
