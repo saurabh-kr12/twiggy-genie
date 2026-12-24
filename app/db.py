@@ -1,6 +1,6 @@
 from collections.abc import Generator
 
-from sqlalchemy import create_engine
+from sqlalchemy import Engine, create_engine
 from sqlalchemy.orm import Session, sessionmaker
 from sqlalchemy.pool import NullPool
 
@@ -15,6 +15,14 @@ def normalize_pg_url(url: str) -> str:
         return url.replace("postgresql://", "postgresql+psycopg://", 1)
     return url
 
+def create_direct_engine(url: str | None = None) -> Engine:
+    """Direct (non-pooler) engine for DDL, seeding, and transactional pytest."""
+    target = url or settings.direct_database_url or settings.database_url
+    return create_engine(
+        normalize_pg_url(target),
+        connect_args={"prepare_threshold": None},
+        pool_pre_ping=True,
+    )
 
 engine_kwargs: dict = {
     # Disable psycopg3 client-side prepared statements so PgBouncer transaction
