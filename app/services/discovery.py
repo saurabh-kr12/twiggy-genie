@@ -186,7 +186,7 @@ def search_restaurants(
                 name=rest.name,
                 city=rest.city,
                 cuisine=rest.cuisine,
-                description=rest.safe_description,  # NEVER serve raw_description.
+                description=rest.safe_description,  
                 rating=rest.rating,
                 open_hours=rest.open_hours,
                 is_open=rest.is_open,

@@ -1,7 +1,7 @@
 """Diet and allergen safety: the single source of truth.
 
 Every place that shows or adds a dish (search_restaurants, get_menu, add_to_cart)
-must call is_dish_allowed(). The rule lives here, in code, never in a prompt.
+must call is_dish_allowed().
 Principle: FAIL CLOSED. If anything is unknown or malformed, the dish is NOT allowed.
 """
 import re

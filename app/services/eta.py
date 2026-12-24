@@ -50,7 +50,6 @@ def haversine_km(lat1: float, lng1: float, lat2: float, lng2: float) -> float:
     d_phi = math.radians(lat2 - lat1)
     d_lambda = math.radians(lng2 - lng1)
     a = math.sin(d_phi / 2) ** 2 + math.cos(phi1) * math.cos(phi2) * math.sin(d_lambda / 2) ** 2
-    # Clamp to [0, 1] so floating-point noise at antipodal points never causes math domain error.
     a = min(1.0, max(0.0, a))
     return 2 * EARTH_RADIUS_KM * math.asin(math.sqrt(a))
 
@@ -63,14 +62,13 @@ def calculate_eta_minutes(
     prep_minutes: float,
     speed_kmph: float = AVG_SPEED_KMPH,
 ) -> int:
-    """ETA in whole minutes: prep + travel, rounded UP (never promise less than the truth)."""
+    """ETA in whole minutes: prep + travel, rounded UP"""
     if not math.isfinite(speed_kmph) or speed_kmph <= 0:
         raise ValueError("speed_kmph must be a positive finite number")
     if not math.isfinite(prep_minutes) or prep_minutes < 0:
         raise ValueError("prep_minutes must be a non-negative finite number")
     distance_km = haversine_km(rest_lat, rest_lng, user_lat, user_lng)
     travel_minutes = distance_km / speed_kmph * 60
-    # round(..., 6) first so float noise like 15.0000000001 does not become 16.
     return math.ceil(round(prep_minutes + travel_minutes, 6))
 
 
