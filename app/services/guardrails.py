@@ -13,6 +13,11 @@ DIET_ALLOWED_VEG_TYPES: dict[str, set[str]] = {
     "nonveg": {"veg", "egg", "nonveg"},
 }
 
+# The 7 canonical allergen labels present in the dataset.
+CANONICAL_ALLERGENS: frozenset[str] = frozenset(
+    {"dairy", "gluten", "soy", "peanut", "tree_nut", "egg", "shellfish"}
+)
+
 DIET_ALIASES: dict[str, str] = {
     "non-veg": "nonveg",
     "non_veg": "nonveg",

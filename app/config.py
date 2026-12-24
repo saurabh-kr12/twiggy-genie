@@ -7,7 +7,7 @@ class Settings(BaseSettings):
     prod_db_host: str | None = None
     allow_dev_reset: bool = False
     use_null_pool: bool = True
-    sim_speed: float = 1.0
+    sim_speed: float = 5.0
 
     # Reads .env locally; on Vercel, real environment variables take precedence.
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
