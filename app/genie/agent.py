@@ -180,9 +180,10 @@ async def run_turn_stream(
 ) -> AsyncGenerator[dict[str, Any], None]:
     """Execute one Genie turn through real MCP tools + code gates, yielding SSE event dicts."""
     llm = llm_client or OpenAICompatLLM()
+    current_turn = (
+        sum(1 for m in history if isinstance(m, dict) and m.get("role") == "user") + 1
+    )
     trimmed_history = _trim_history_at_turn_boundaries(history)
-    # Turn index = count of prior user turns + 1.
-    current_turn = sum(1 for m in trimmed_history if m["role"] == "user") + 1
     last_assistant = next(
         (m["content"] for m in reversed(trimmed_history) if m["role"] == "assistant"),
         None,

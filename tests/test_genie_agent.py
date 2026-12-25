@@ -205,3 +205,76 @@ def test_genie_high_value_two_turn_confirmation_and_sse_stream(client: TestClien
     ).json()
     assert d3["tool_trace"][0]["arguments"]["acknowledge_high_value"] is True
     assert d3["latest_order"]["total_amount"] == 3430
+
+def test_genie_gate_opens_properly_after_more_than_six_turns(client: TestClient):
+    """Regression: current_turn must count untrimmed history so long chats never plateau at turn 7."""
+    client.app.state.mcp_client_transport = httpx.ASGITransport(app=client.app)
+    headers = _eval_headers(
+        client, {"diet": "veg", "allergens": [], "city": "Bengaluru", "budget": 500}
+    )
+
+    # 8 prior user/assistant turns (16 messages > MAX_HISTORY_TURNS=12).
+    long_history = []
+    for i in range(1, 9):
+        long_history.append({"role": "user", "content": f"turn {i} question"})
+        long_history.append({"role": "assistant", "content": f"turn {i} answer"})
+
+    # Turn 9: Add D0001 and preview_order -> shown_turn must be 9 (not 7).
+    client.app.state.llm_client_override = _FakeLLM(
+        [
+            {
+                "role": "assistant",
+                "tool_calls": [
+                    {
+                        "id": "c1",
+                        "type": "function",
+                        "function": {"name": "add_to_cart", "arguments": json.dumps({"dish_id": "D0001", "quantity": 1})},
+                    }
+                ],
+            },
+            {
+                "role": "assistant",
+                "tool_calls": [
+                    {"id": "c2", "type": "function", "function": {"name": "preview_order", "arguments": "{}"}}
+                ],
+            },
+            {"role": "assistant", "content": "Preview ready. Place order?"},
+        ]
+    )
+    d9 = client.post(
+        "/api/chat",
+        headers=headers,
+        json={"message": "Order D0001", "history": long_history},
+    ).json()
+    cstate = d9["confirmation_state"]
+    assert d9["turn"] == 9 and cstate["shown_turn"] == 9
+
+    # Turn 10: Confirm -> current_turn must be 10 (> 9), opening place_order!
+    long_history_turn10 = long_history + [
+        {"role": "user", "content": "Order D0001"},
+        {"role": "assistant", "content": d9["reply"]},
+    ]
+    fake10 = _FakeLLM(
+        [
+            {
+                "role": "assistant",
+                "tool_calls": [
+                    {"id": "c3", "type": "function", "function": {"name": "place_order", "arguments": "{}"}}
+                ],
+            },
+            {"role": "assistant", "content": "Placed!"},
+        ]
+    )
+    client.app.state.llm_client_override = fake10
+    d10 = client.post(
+        "/api/chat",
+        headers=headers,
+        json={
+            "message": "yes go ahead",
+            "history": long_history_turn10,
+            "confirmation_state": cstate,
+        },
+    ).json()
+    assert d10["turn"] == 10
+    assert "place_order" in fake10.seen_tool_names[0]
+    assert d10["latest_order"]["status"] == "PLACED"
