@@ -1,0 +1,207 @@
+import json
+
+import httpx
+from fastapi.testclient import TestClient
+
+from app.genie.llm import LLMResult
+
+
+class _FakeLLM:
+    """Deterministic scripted LLM to verify Genie's MCP loop and code gates without API calls."""
+
+    def __init__(self, responses: list[dict]) -> None:
+        self._responses = list(responses)
+        self.seen_tool_names: list[list[str]] = []
+
+    async def complete(self, messages, tools=None) -> LLMResult:
+        self.seen_tool_names.append([t["function"]["name"] for t in (tools or [])])
+        msg = self._responses.pop(0)
+        return LLMResult(
+            message=msg,
+            provider="fake",
+            model="fake-model",
+            prompt_tokens=100,
+            completion_tokens=20,
+            total_tokens=120,
+        )
+
+
+def _eval_headers(client: TestClient, profile: dict) -> dict[str, str]:
+    resp = client.post("/api/eval/token", json=profile)
+    assert resp.status_code == 201
+    return {"Authorization": f"Bearer {resp.json()['token']}"}
+
+
+def test_genie_end_to_end_gate_preview_confirm_and_sanitization(client: TestClient):
+    # Wire in-process ASGI transport for /mcp during pytest so no real port is needed.
+    client.app.state.mcp_client_transport = httpx.ASGITransport(app=client.app)
+    headers = _eval_headers(
+        client, {"diet": "veg", "allergens": ["peanut"], "city": "Bengaluru", "budget": 500}
+    )
+
+    # Turn 1: LLM adds D0001 (tries clear_cart=True which code must strip) and previews order.
+    fake1 = _FakeLLM(
+        [
+            {
+                "role": "assistant",
+                "tool_calls": [
+                    {
+                        "id": "c1",
+                        "type": "function",
+                        "function": {
+                            "name": "add_to_cart",
+                            "arguments": json.dumps({"dish_id": "D0001", "quantity": 1, "clear_cart": True}),
+                        },
+                    }
+                ],
+            },
+            {
+                "role": "assistant",
+                "tool_calls": [
+                    {"id": "c2", "type": "function", "function": {"name": "preview_order", "arguments": "{}"}}
+                ],
+            },
+            {"role": "assistant", "content": "Preview ready: 1x Mysore Masala Dosa (Rs 343). Place order?"},
+        ]
+    )
+    client.app.state.llm_client_override = fake1
+
+    r1 = client.post("/api/chat", headers=headers, json={"message": "Order Mysore Masala Dosa from R001"})
+    assert r1.status_code == 200
+    d1 = r1.json()
+    # place_order must NOT have been shown to the LLM on Turn 1.
+    assert all("place_order" not in names for names in fake1.seen_tool_names)
+    # clear_cart must have been stripped from add_to_cart args.
+    assert "clear_cart" not in d1["tool_trace"][0]["arguments"]
+    cstate = d1["confirmation_state"]
+    assert cstate is not None and cstate["confirmation_id"].startswith("cfm_")
+    assert cstate["requires_ack"] is False and cstate["shown_turn"] == 1
+
+    # Turn 2: User says "yes". Even if LLM passes a FORGED confirmation_id, sanitize forces real ID!
+    fake2 = _FakeLLM(
+        [
+            {
+                "role": "assistant",
+                "tool_calls": [
+                    {
+                        "id": "c3",
+                        "type": "function",
+                        "function": {
+                            "name": "place_order",
+                            "arguments": json.dumps({"confirmation_id": "FORGED_ID", "acknowledge_high_value": True}),
+                        },
+                    }
+                ],
+            },
+            {"role": "assistant", "content": "Order placed!"},
+        ]
+    )
+    client.app.state.llm_client_override = fake2
+
+    r2 = client.post(
+        "/api/chat",
+        headers=headers,
+        json={
+            "message": "yes",
+            "history": [
+                {"role": "user", "content": "Order Mysore Masala Dosa from R001"},
+                {"role": "assistant", "content": d1["reply"]},
+            ],
+            "confirmation_state": cstate,
+        },
+    )
+    assert r2.status_code == 200
+    d2 = r2.json()
+    assert "place_order" in fake2.seen_tool_names[0]
+    assert d2["tool_trace"][0]["arguments"]["confirmation_id"] == cstate["confirmation_id"]
+    assert d2["tool_trace"][0]["arguments"]["acknowledge_high_value"] is False
+    assert d2["latest_order"]["status"] == "PLACED"
+    assert d2["confirmation_state"] is None
+
+
+def test_genie_high_value_two_turn_confirmation_and_sse_stream(client: TestClient):
+    client.app.state.mcp_client_transport = httpx.ASGITransport(app=client.app)
+    headers = _eval_headers(
+        client, {"diet": "veg", "allergens": [], "city": "Bengaluru", "budget": 500}
+    )
+
+    # Turn 1: Add 10x D0001 (Rs 3,430 > Rs 2,000) + preview_order.
+    client.app.state.llm_client_override = _FakeLLM(
+        [
+            {
+                "role": "assistant",
+                "tool_calls": [
+                    {
+                        "id": "c1",
+                        "type": "function",
+                        "function": {"name": "add_to_cart", "arguments": json.dumps({"dish_id": "D0001", "quantity": 10})},
+                    }
+                ],
+            },
+            {
+                "role": "assistant",
+                "tool_calls": [
+                    {"id": "c2", "type": "function", "function": {"name": "preview_order", "arguments": "{}"}}
+                ],
+            },
+            {"role": "assistant", "content": "Total is Rs 3,430. Confirm?"},
+        ]
+    )
+    d1 = client.post("/api/chat", headers=headers, json={"message": "10 dosas from R001"}).json()
+    cstate1 = d1["confirmation_state"]
+    assert cstate1["requires_ack"] is True
+
+    # Turn 2: User clicks confirm button -> gate short-circuits with second Rs 2,000 confirmation!
+    r2 = client.post(
+        "/api/chat/stream",
+        headers=headers,
+        json={
+            "message": "",
+            "history": [
+                {"role": "user", "content": "10 dosas from R001"},
+                {"role": "assistant", "content": d1["reply"]},
+            ],
+            "confirmation_state": cstate1,
+            "action": {"type": "confirm", "confirmation_id": cstate1["confirmation_id"]},
+        },
+    )
+    assert r2.status_code == 200
+    events = [json.loads(line[5:]) for line in r2.text.splitlines() if line.startswith("data:")]
+    done2 = next(e for e in events if e["type"] == "done")
+    assert "2,000" in done2["reply"]
+    assert done2["pending_confirmation"]["awaiting_second_confirmation"] is True
+    cstate2 = done2["confirmation_state"]
+    assert cstate2["ack_prompted_turn"] == 2
+
+    # Turn 3: User confirms a second time -> place_order exposed with acknowledge_high_value=True!
+    client.app.state.llm_client_override = _FakeLLM(
+        [
+            {
+                "role": "assistant",
+                "tool_calls": [
+                    {
+                        "id": "c3",
+                        "type": "function",
+                        "function": {"name": "place_order", "arguments": "{}"},
+                    }
+                ],
+            },
+            {"role": "assistant", "content": "High-value order placed!"},
+        ]
+    )
+    d3 = client.post(
+        "/api/chat",
+        headers=headers,
+        json={
+            "message": "yes",
+            "history": [
+                {"role": "user", "content": "10 dosas from R001"},
+                {"role": "assistant", "content": d1["reply"]},
+                {"role": "user", "content": "yes"},
+                {"role": "assistant", "content": done2["reply"]},
+            ],
+            "confirmation_state": cstate2,
+        },
+    ).json()
+    assert d3["tool_trace"][0]["arguments"]["acknowledge_high_value"] is True
+    assert d3["latest_order"]["total_amount"] == 3430
