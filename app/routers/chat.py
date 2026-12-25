@@ -1,5 +1,6 @@
 """Chat endpoints for Genie: JSON (/api/chat for evals) and SSE (/api/chat/stream for UI)."""
 import json
+import httpx
 from collections.abc import AsyncGenerator
 from typing import Any
 
@@ -41,10 +42,17 @@ def _profile_dict(user: User) -> dict[str, Any]:
 
 
 def _build_mcp_client(request: Request, raw_token: str) -> MCPHttpClient:
+    explicit_transport = getattr(request.app.state, "mcp_client_transport", None)
+    if explicit_transport is not None:
+        return MCPHttpClient("http://testserver/mcp", raw_token, transport=explicit_transport)
+    if settings.use_inprocess_mcp:
+        return MCPHttpClient(
+            "http://inprocess/mcp",
+            raw_token,
+            transport=httpx.ASGITransport(app=request.app),
+        )
     mcp_url = settings.mcp_base_url or f"{str(request.base_url).rstrip('/')}/mcp"
-    transport = getattr(request.app.state, "mcp_client_transport", None)
-    return MCPHttpClient(mcp_url, raw_token, transport=transport)
-
+    return MCPHttpClient(mcp_url, raw_token)
 
 @router.post("/chat")
 async def chat_json(

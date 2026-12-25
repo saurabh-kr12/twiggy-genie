@@ -17,7 +17,7 @@ class Settings(BaseSettings):
     groq_api_key: str | None = None
     groq_model: str = "openai/gpt-oss-120b"
     mcp_base_url: str | None = None
-
+    use_inprocess_mcp: bool = True
     # Reads .env locally; on Vercel, real environment variables take precedence.
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 

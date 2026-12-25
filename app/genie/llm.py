@@ -63,7 +63,7 @@ def _clean_messages_for_provider(messages: list[dict[str, Any]], provider: str) 
 class OpenAICompatLLM:
     """Calls Gemini primary and automatically fails over to Groq on 429/5xx/network errors."""
 
-    def __init__(self, timeout_seconds: float = 45.0, max_retries_per_provider: int = 2) -> None:
+    def __init__(self, timeout_seconds: float = 20.0, max_retries_per_provider: int = 1) -> None:
         self.timeout_seconds = timeout_seconds
         self.max_retries_per_provider = max_retries_per_provider
 
@@ -92,7 +92,8 @@ class OpenAICompatLLM:
             )
 
         last_error = "unknown LLM error"
-        async with httpx.AsyncClient(timeout=self.timeout_seconds) as http:
+        timeout = httpx.Timeout(self.timeout_seconds, connect=5.0)
+        async with httpx.AsyncClient(timeout=timeout) as http:
             for provider, url, api_key, model in providers:
                 payload: dict[str, Any] = {
                     "model": model,
