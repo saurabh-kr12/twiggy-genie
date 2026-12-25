@@ -84,6 +84,7 @@ class OpenAICompatLLM:
         self,
         messages: list[dict[str, Any]],
         tools: list[dict[str, Any]] | None = None,
+        allow_tools: bool = True,
     ) -> LLMResult:
         providers = self._ordered_providers()
         if not providers:
@@ -101,7 +102,7 @@ class OpenAICompatLLM:
                 }
                 if tools:
                     payload["tools"] = tools
-                    payload["tool_choice"] = "auto"
+                    payload["tool_choice"] = "auto" if allow_tools else "none"
 
                 if provider == "gemini":
                     # Do NOT send temperature/penalties to Gemini 3.5+/Helium (penalties throw 400).

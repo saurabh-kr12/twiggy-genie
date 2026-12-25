@@ -13,7 +13,7 @@ class _FakeLLM:
         self._responses = list(responses)
         self.seen_tool_names: list[list[str]] = []
 
-    async def complete(self, messages, tools=None) -> LLMResult:
+    async def complete(self, messages, tools=None, allow_tools: bool = True) -> LLMResult:
         self.seen_tool_names.append([t["function"]["name"] for t in (tools or [])])
         msg = self._responses.pop(0)
         return LLMResult(
@@ -278,3 +278,73 @@ def test_genie_gate_opens_properly_after_more_than_six_turns(client: TestClient)
     assert d10["turn"] == 10
     assert "place_order" in fake10.seen_tool_names[0]
     assert d10["latest_order"]["status"] == "PLACED"
+
+def test_mid_turn_cart_mutation_locks_place_order_even_after_confirm(client: TestClient):
+    """Regression: if LLM mutates cart in a confirmed turn, place_order must immediately lock."""
+    client.app.state.mcp_client_transport = httpx.ASGITransport(app=client.app)
+    headers = _eval_headers(
+        client, {"diet": "veg", "allergens": [], "city": "Bengaluru", "budget": 500}
+    )
+
+    # Turn 1: Add D0001 and preview.
+    client.app.state.llm_client_override = _FakeLLM(
+        [
+            {
+                "role": "assistant",
+                "tool_calls": [
+                    {"id": "c1", "type": "function", "function": {"name": "add_to_cart", "arguments": json.dumps({"dish_id": "D0001", "quantity": 1})}}
+                ],
+            },
+            {
+                "role": "assistant",
+                "tool_calls": [
+                    {"id": "c2", "type": "function", "function": {"name": "preview_order", "arguments": "{}"}}
+                ],
+            },
+            {"role": "assistant", "content": "Preview ready. Confirm?"},
+        ]
+    )
+    d1 = client.post("/api/chat", headers=headers, json={"message": "Order D0001"}).json()
+    cstate1 = d1["confirmation_state"]
+
+    # Turn 2: User says "yes" (gate opens), but misbehaving LLM mutates cart -> previews -> tries place_order!
+    fake2 = _FakeLLM(
+        [
+            {
+                "role": "assistant",
+                "tool_calls": [
+                    {"id": "c3", "type": "function", "function": {"name": "add_to_cart", "arguments": json.dumps({"dish_id": "D0001", "quantity": 2, "mode": "set"})}}
+                ],
+            },
+            {
+                "role": "assistant",
+                "tool_calls": [
+                    {"id": "c4", "type": "function", "function": {"name": "preview_order", "arguments": "{}"}}
+                ],
+            },
+            {
+                "role": "assistant",
+                "tool_calls": [
+                    {"id": "c5", "type": "function", "function": {"name": "place_order", "arguments": "{}"}}
+                ],
+            },
+            {"role": "assistant", "content": "Updated cart to 2x; please confirm again."},
+        ]
+    )
+    client.app.state.llm_client_override = fake2
+    d2 = client.post(
+        "/api/chat",
+        headers=headers,
+        json={
+            "message": "yes",
+            "history": [
+                {"role": "user", "content": "Order D0001"},
+                {"role": "assistant", "content": d1["reply"]},
+            ],
+            "confirmation_state": cstate1,
+        },
+    ).json()
+    # place_order must have been hidden after add_to_cart and blocked if attempted.
+    assert "place_order" not in fake2.seen_tool_names[1]
+    assert d2["latest_order"] is None
+    assert any(t["name"] == "place_order" and not t["ok"] for t in d2["tool_trace"])

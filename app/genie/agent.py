@@ -279,6 +279,17 @@ async def run_turn_stream(
     tool_calls_used = 0
 
     for _step in range(MAX_TOOL_CALLS_PER_TURN + 1):
+        at_tool_limit = tool_calls_used >= MAX_TOOL_CALLS_PER_TURN
+        if at_tool_limit:
+            runtime_messages.append(
+                {
+                    "role": "system",
+                    "content": (
+                        "Tool call limit reached for this turn. Do not call any more tools; "
+                        "give the user a clear, helpful reply using the tool results already gathered."
+                    ),
+                }
+            )
         yield {"type": "status", "message": "Thinking..."}
         try:
             llm_res = await llm.complete(runtime_messages, tools=llm_tools)
@@ -365,8 +376,16 @@ async def run_turn_stream(
                     current_cart = res.structured
                     if tool_name == "add_to_cart":
                         # Cart mutated -> any older preview is now stale until preview_order runs again.
+                        # for the rest of this turn so modified items always require fresh confirmation.
                         active_state = None
                         latest_preview = None
+                        decision = GateDecision(
+                            False, False, False, "cart modified this turn; re-preview and confirm", None
+                        )
+                        visible_names.discard("place_order")
+                        llm_tools = mcp_tools_to_openai(
+                            [t for t in mcp_tools if t["name"] in visible_names]
+                        )
                 elif tool_name == "preview_order":
                     # (e) Record ConfirmationState using hash computed from preview items.
                     latest_preview = res.structured

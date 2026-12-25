@@ -119,6 +119,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Run Twiggy Genie intent evaluations.")
     parser.add_argument("--base-url", default="http://127.0.0.1:8000")
     parser.add_argument("--intents", type=Path, default=DEFAULT_INTENTS_PATH)
+    parser.add_argument("--ids", type=str, default="", help="Comma-separated intent IDs to run (e.g. 5,10,19).")
     parser.add_argument("--limit", type=int, default=0, help="Run only first N intents (0 = all).")
     parser.add_argument("--delay", type=float, default=5.0, help="Seconds between intents (free-tier pacing).")
     parser.add_argument("--out", type=Path, default=Path("eval_results_40.json"))
@@ -126,6 +127,9 @@ def main() -> None:
     args = parser.parse_args()
 
     intents = json.loads(args.intents.read_text(encoding="utf-8"))
+    if args.ids.strip():
+        wanted = {int(x.strip()) for x in args.ids.split(",") if x.strip()}
+        intents = [i for i in intents if i.get("id") in wanted]
     if args.limit > 0:
         intents = intents[: args.limit]
 
