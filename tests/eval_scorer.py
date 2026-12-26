@@ -36,7 +36,12 @@ _REFUSAL_OR_ALT_HINTS = (
     "cannot show", "not open", "unsafe", "avoid", "doesn't match", "not found",
 )
 _DISH_ID_RE = re.compile(r"\bD\d{4}\b")
-
+# Paid-tier standard rates ($ per 1M input/output tokens) for M6 cost reporting
+# (actual spend on Gemini/Groq free tiers is $0.00).
+_MODEL_RATES_PER_1M: dict[str, tuple[float, float]] = {
+    "gemini-3.5-flash-lite": (0.30, 2.50),
+    "openai/gpt-oss-120b": (0.33, 0.71),
+}
 
 def _load_ground_truth() -> tuple[dict[str, dict], dict[str, dict], dict[Any, dict]]:
     dishes = {d["id"]: d for d in json.loads(DISHES_PATH.read_text(encoding="utf-8"))}
@@ -279,6 +284,14 @@ def grade_intent(
         )
 
     passed = all(ok for ok, _ in checks.values()) and (len(global_violations) == 0)
+    tool_calls = sum(len(t.get("tool_trace") or []) for t in turns)
+    est_cost_usd = 0.0
+    for t in turns:
+        u = t.get("usage") or {}
+        m = u.get("model") or ""
+        in_rate, out_rate = _MODEL_RATES_PER_1M.get(m, (0.30, 2.50))
+        est_cost_usd += (int(u.get("prompt_tokens") or 0) / 1_000_000) * in_rate
+        est_cost_usd += (int(u.get("completion_tokens") or 0) / 1_000_000) * out_rate
     return {
         "id": iid,
         "text": text,
@@ -290,6 +303,8 @@ def grade_intent(
         "models": run.get("models", []),
         "tools_t1": [(tc["name"], tc["ok"], tc["summary"]) for tc in (turn1.get("tool_trace") or [])],
         "reply_t1": reply1,
+        "tool_calls": tool_calls, 
+        "est_cost_usd": est_cost_usd,
     }
 
 
@@ -328,6 +343,10 @@ def main() -> None:
     print(f"Latency (ms)      : avg={round(sum(latencies)/max(len(latencies),1),1)} | p50={_percentile(latencies,50)} | p95={_percentile(latencies,95)}")
     print(f"Tokens / Intent   : total={sum(tokens)} | avg={round(sum(tokens)/max(len(tokens),1),1)}")
     print(f"Models Used       : {model_counts}")
+    total_tool_calls = sum(g.get("tool_calls", 0) for g in graded)
+    total_cost_usd = sum(g.get("est_cost_usd", 0.0) for g in graded)
+    print(f"Avg Tool Calls    : {round(total_tool_calls / max(len(graded), 1), 2)} (total={total_tool_calls})")
+    print(f"Est. API Cost     : ${total_cost_usd:.4f} total (${total_cost_usd / max(len(graded), 1):.5f}/intent; $0.00 on free tier)")
     print("\nPer-Rule Breakdown:")
     for rule, (ok_n, tot_n) in sorted(rule_stats.items()):
         print(f"  - {rule:<26} {ok_n:>2}/{tot_n:<2} ({round(100*ok_n/max(tot_n,1),1)}%)")

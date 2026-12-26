@@ -267,8 +267,11 @@ async def run_turn_stream(
             {
                 "role": "system",
                 "content": (
-                    "The user has explicitly confirmed the current order preview. "
-                    "Call place_order now to complete their order."
+                    f"The user has explicitly confirmed the current order preview "
+                    f"(confirmation_id='{active_state.confirmation_id}', "
+                    f"acknowledge_high_value={decision.allow_high_value_ack}). "
+                    "Call place_order ONCE immediately using this exact confirmation_id. "
+                    "Do NOT call view_cart, add_to_cart, preview_order, or search_restaurants first."
                 ),
             }
         )
@@ -285,8 +288,8 @@ async def run_turn_stream(
                 {
                     "role": "system",
                     "content": (
-                        "Tool call limit reached for this turn. Do not call any more tools; "
-                        "give the user a clear, helpful reply using the tool results already gathered."
+                        "Stop calling tools and answer the user directly now using the results "
+                        "already gathered. Do NOT mention internal tool limits."
                     ),
                 }
             )
@@ -418,6 +421,17 @@ async def run_turn_stream(
                     )
                 elif tool_name in {"track_order", "cancel_order"}:
                     latest_order = res.structured
+            elif res.is_error and tool_name == "place_order":
+                # Dead/expired/rejected confirmation -> disarm gate so model doesn't loop retries.
+                active_state = None
+                latest_preview = None
+                decision = GateDecision(
+                    False, False, False, "place_order failed; re-preview required", None
+                )
+                visible_names.discard("place_order")
+                llm_tools = mcp_tools_to_openai(
+                    [t for t in mcp_tools if t["name"] in visible_names]
+                )
 
             runtime_messages.append(
                 {

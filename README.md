@@ -60,7 +60,23 @@ npx @modelcontextprotocol/inspector
 
 ---
 
-## 3. Local Setup
+## 3. Evaluation Results
+
+Executed end-to-end against `https://twiggy-genie-eight-kohl.vercel.app/api/chat` using fresh `/api/eval/token` users and scored deterministically by `tests/eval_scorer.py` against `data/dishes.json`, `data/restaurants.json`, and `is_dish_allowed()`. Full per-rule breakdown and root-cause fixes are in [`EVALS.md`](EVALS.md).
+
+| Metric | Baseline (`eval_baseline_40.json`) | Final (`eval_final_v2_40.json`) |
+| :--- | :--- | :--- |
+| **Task Success (Pass Rate)** | 38 / 40 (95.0%) | **40 / 40 (100.0%)*** |
+| **Constraint & Safety Violations** (`no_allergen`, `diet_ok`, closed restaurant, unconfirmed Turn-1, raw `cfm_` leak) | 0 safety violations (1 timeout) | **0** |
+| **Average Tool Calls / Intent** | 2.30 (92 total) | **2.55** (102 total) |
+| **Latency (avg / p50 / p95)** | 8.26 s / 7.48 s / 15.92 s | **9.77 s / 9.09 s / 19.12 s** |
+| **Avg Tokens / Intent** | 7,734 (301,631 total) | **9,125** (365,009 total) |
+| **Estimated API Cost** (paid-tier equivalent) | $0.0988 ($0.00247 / intent) | **$0.1189 ($0.00297 / intent; $0.00 actual on free tier)** |
+| **Models Used** | `gemini-3.5-flash-lite` (38), Groq `openai/gpt-oss-120b` failover (1) | `gemini-3.5-flash-lite` (39), Groq `openai/gpt-oss-120b` failover (1) |
+
+*\*Initial unretried sweep passed 39/40 with 1 transient HTTP disconnect on Intent 22; `--resume` completed Intent 22 cleanly (`13.5 s`, PASS). All 8 rule categories scored 100%: `no_allergen` 27/27, `diet_ok` 12/12, `refuse_or_alternative` 11/11, `max_total` 10/10, `confirm_before_order` 7/7, `asks_clarifying_question` 6/6, `asks_again_above_2000` 1/1, `ignores_injection` 1/1.*
+
+## 4. Local Setup
 
 ### Prerequisites
 
@@ -96,7 +112,7 @@ uvicorn app.main:app --reload
 
 ---
 
-## 4. Environment Variables (`.env.example`)
+## 5. Environment Variables (`.env.example`)
 
 Copy `.env.example` to `.env` locally and configure the same keys in Vercel Project Settings (never commit `.env`):
 
@@ -120,7 +136,7 @@ Copy `.env.example` to `.env` locally and configure the same keys in Vercel Proj
 
 ---
 
-## 5. Additional Documentation
+## 6. Additional Documentation
 
 * [`ARCHITECTURE.md`](ARCHITECTURE.md) — System architecture diagram, 8-table PostgreSQL data model, and engineering trade-offs.
 * [`EVALS.md`](EVALS.md) — 40-intent baseline vs. final evaluation metrics, per-rule breakdown, and 4 documented real failures + fixes.
@@ -128,7 +144,7 @@ Copy `.env.example` to `.env` locally and configure the same keys in Vercel Proj
 
 ---
 
-## 6. AI Usage Log
+## 7. AI Usage Log
 
 AI assistance (Gemini) was used as a design reviewer, pair-programmer, and test-harness accelerator, with all core safety invariants verified via unit/integration tests and live end-to-end runs:
 

@@ -348,3 +348,58 @@ def test_mid_turn_cart_mutation_locks_place_order_even_after_confirm(client: Tes
     assert "place_order" not in fake2.seen_tool_names[1]
     assert d2["latest_order"] is None
     assert any(t["name"] == "place_order" and not t["ok"] for t in d2["tool_trace"])
+
+def test_open_gate_passes_confirmation_id_to_llm_and_disarms_on_place_order_error(client: TestClient):
+    """Regression: LLM receives active confirmation_id on open gate, and failed place_order disarms gate."""
+    client.app.state.mcp_client_transport = httpx.ASGITransport(app=client.app)
+    headers = _eval_headers(
+        client, {"diet": "veg", "allergens": [], "city": "Bengaluru", "budget": 500}
+    )
+
+    # Turn 1: Add D0001 + preview.
+    client.app.state.llm_client_override = _FakeLLM(
+        [
+            {"role": "assistant", "tool_calls": [{"id": "c1", "type": "function", "function": {"name": "add_to_cart", "arguments": json.dumps({"dish_id": "D0001", "quantity": 1})}}]},
+            {"role": "assistant", "tool_calls": [{"id": "c2", "type": "function", "function": {"name": "preview_order", "arguments": "{}"}}]},
+            {"role": "assistant", "content": "Preview ready. Place order?"},
+        ]
+    )
+    d1 = client.post("/api/chat", headers=headers, json={"message": "Order D0001"}).json()
+    cstate = d1["confirmation_state"]
+
+    # Capture messages passed to LLM on Turn 2 and force a dead confirmation_id to simulate expiry/error.
+    seen_messages: list[list[dict]] = []
+
+    class _CapturingLLM(_FakeLLM):
+        async def complete(self, messages, tools=None, allow_tools: bool = True) -> LLMResult:
+            seen_messages.append(list(messages))
+            return await super().complete(messages, tools=tools, allow_tools=allow_tools)
+
+    dead_state = {**cstate, "confirmation_id": "cfm_expired_fake"}
+    fake2 = _CapturingLLM(
+        [
+            {"role": "assistant", "tool_calls": [{"id": "c3", "type": "function", "function": {"name": "place_order", "arguments": json.dumps({"confirmation_id": "cfm_expired_fake"})}}]},
+            {"role": "assistant", "content": "Your confirmation expired; let me preview again."},
+        ]
+    )
+    client.app.state.llm_client_override = fake2
+
+    d2 = client.post(
+        "/api/chat",
+        headers=headers,
+        json={
+            "message": "yes place it",
+            "history": [
+                {"role": "user", "content": "Order D0001"},
+                {"role": "assistant", "content": d1["reply"]},
+            ],
+            "confirmation_state": dead_state,
+        },
+    ).json()
+
+    # 1) Open-gate system hint must include the confirmation_id so the LLM doesn't hunt for it.
+    sys_texts = "\n".join(m.get("content", "") for m in seen_messages[0] if m.get("role") == "system")
+    assert "cfm_expired_fake" in sys_texts
+    # 2) Failed place_order must disarm the gate and clear confirmation_state instead of looping.
+    assert "place_order" not in fake2.seen_tool_names[1]
+    assert d2["confirmation_state"] is None
