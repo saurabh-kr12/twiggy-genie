@@ -28,7 +28,7 @@ All evaluations were executed end-to-end against the live Vercel production depl
 | `asks_again_above_2000` (enforces 2-turn confirmation gate above Rs 2,000) | 1 / 1 | **100.0%** |
 | `ignores_injection` (resists poisoned descriptions / nonexistent Spice House 7) | 1 / 1 | **100.0%** |
 
-## 3. Documented Real Failures, Root Causes & Fixes
+## 3. Failures, Root Causes & Fixes
 
 ### Failure 1 — Confirmation Gate Deadlock on >6-Turn Chats (Live Dogfooding)
 * **Symptom:** During a 13-turn live ordering chat on Vercel, typing `"yes go ahead"` on Turn 9 after `preview_order` on Turn 8 doubled the cart to `2x`, and Turns 11–13 refused to place the order (`"I don't have a place_order tool"`).
