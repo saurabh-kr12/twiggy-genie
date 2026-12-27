@@ -5,7 +5,7 @@ Twiggy Genie is an end-to-end agentic food-ordering platform built with **FastAP
 * **Live Web App (Genie UI):** `https://twiggy-genie-eight-kohl.vercel.app`
 * **Remote MCP Endpoint:** `https://twiggy-genie-eight-kohl.vercel.app/mcp`
 * **Health Check:** `https://twiggy-genie-eight-kohl.vercel.app/health`
-* **Automated Test Suite:** **122 / 122 passing** (`pytest -v`, savepoint-isolated Neon Postgres)
+* **Automated Test Suite:** **136 / 136 passing** (`pytest -v`, savepoint-isolated Neon Postgres)
 * **40-Intent Live Evaluation:** **40 / 40 (100.0%)**, **0 global safety violations** (see [`EVALS.md`](EVALS.md))
 
 ---
@@ -103,7 +103,7 @@ copy .env.example .env
 python -m scripts.init_db
 python -m scripts.seed
 
-# 2. Run full automated test suite (122 tests against Neon dev with savepoint rollback)
+# 2. Run automated test suite (136 tests against Neon dev with savepoint rollback)
 pytest -v
 
 # 3. Start local FastAPI + MCP + Web UI server

@@ -87,7 +87,33 @@ def is_clear_cart_agreed(user_message: str, last_assistant_message: str | None =
             return True
     return False
 
+_CANCEL_INQUIRY_RE = re.compile(
+    r"\b(?:can\s+i|could\s+i|am\s+i\s+able\s+to|is\s+it\s+possible\s+to|"
+    r"possible\s+to|allowed\s+to|whether\s+i\s+can|can\s+(?:this|the\s+order)\s+be|"
+    r"still\s+cancel|kya\s+main\s+cancel|cancel\s+ho\s+sakta)\b"
+)
+_ORDER_PLACED_CLAIM_RE = re.compile(
+    r"\b(?:has|have)\s+been\s+(?:successfully\s+)?placed\b|"
+    r"\bsuccessfully\s+placed\b|"
+    r"\border\s+(?:is|was)\s+(?:now\s+)?placed\b|"
+    r"\bi(?:'ve|\s+have)\s+placed\s+(?:your|the)\s+order\b"
+)
 
+
+def is_cancel_inquiry(text: str) -> bool:
+    """True when the user asks WHETHER they can cancel, rather than commanding cancellation."""
+    if not isinstance(text, str):
+        return False
+    low = re.sub(r"[^a-z0-9 ]", " ", text.lower().replace("'", ""))
+    low = " ".join(low.split())
+    return "cancel" in low and bool(_CANCEL_INQUIRY_RE.search(low))
+
+
+def claims_order_placed(text: str) -> bool:
+    """True if an assistant reply claims a new order was placed (excludes status reads like 'currently PLACED')."""
+    if not isinstance(text, str):
+        return False
+    return bool(_ORDER_PLACED_CLAIM_RE.search(text.lower()))
 # ---------- the place_order gate ----------
 
 

@@ -2,6 +2,7 @@ import pytest
 from app.genie.gates import (ConfirmationState, allowed_tools, evaluate_gate, is_affirmative,
                              sanitize_tool_args)
 from app.genie.policy import build_system_prompt
+from app.genie.gates import claims_order_placed, is_cancel_inquiry
 
 TOOLS = ["search_restaurants", "get_menu", "add_to_cart", "view_cart", "preview_order",
          "place_order", "track_order", "cancel_order"]
@@ -21,7 +22,29 @@ def test_affirmatives(text):
 def test_not_affirmatives(text):
     assert not is_affirmative(text)
 
+@pytest.mark.parametrize(
+    "text,expected",
+    [
+        ("Uh can I cancel it", True),
+        ("Can I cancel my order?", True),
+        ("is it possible to cancel?", True),
+        ("whether I can cancel it or not", True),
+        ("kya main cancel kar sakta hu", True),
+        ("cancel my order", False),
+        ("cancel the order?", False),
+        ("No, cancel that", False),
+    ],
+)
+def test_cancel_inquiry_detection(text, expected):
+    assert is_cancel_inquiry(text) is expected
 
+
+def test_claims_order_placed_catches_hallucinations_without_flagging_status_reads():
+    assert claims_order_placed("Your order for 4x Roll has been successfully placed!")
+    assert claims_order_placed("I have placed your order.")
+    assert not claims_order_placed("Your order is currently PLACED and will reach in 19 mins.")
+    assert not claims_order_placed("Would you like me to place this order?")
+    
 def state(requires_ack=False, shown=1, ack_turn=None):
     return ConfirmationState("C1", "HASH", requires_ack, shown, ack_turn)
 

@@ -54,7 +54,7 @@ All evaluations were executed end-to-end against the live Vercel production depl
 ## 4. Reproducing the Eval Suite
 
 ```powershell
-# Run automated unit, Postgres, MCP, and mocked-LLM agent tests (122 tests)
+# Run automated unit, Postgres, MCP, and mocked-LLM agent tests (136 tests)
 pytest -v
 
 # Run all 40 live intents against Vercel

@@ -403,3 +403,33 @@ def test_open_gate_passes_confirmation_id_to_llm_and_disarms_on_place_order_erro
     # 2) Failed place_order must disarm the gate and clear confirmation_state instead of looping.
     assert "place_order" not in fake2.seen_tool_names[1]
     assert d2["confirmation_state"] is None
+
+def test_cancel_inquiry_hides_cancel_order_and_hallucinated_placement_is_overridden(client: TestClient):
+    """Regression: 'can I cancel it?' hides cancel_order; fake 'order placed' after preview is rewritten."""
+    client.app.state.mcp_client_transport = httpx.ASGITransport(app=client.app)
+    headers = _eval_headers(
+        client, {"diet": "veg", "allergens": [], "city": "Bengaluru", "budget": 500}
+    )
+
+    # 1) Hallucinated placement after preview_order without place_order succeeding must be rewritten.
+    client.app.state.llm_client_override = _FakeLLM(
+        [
+            {"role": "assistant", "tool_calls": [{"id": "c1", "type": "function", "function": {"name": "add_to_cart", "arguments": json.dumps({"dish_id": "D0001", "quantity": 2})}}]},
+            {"role": "assistant", "tool_calls": [{"id": "c2", "type": "function", "function": {"name": "preview_order", "arguments": "{}"}}]},
+            {"role": "assistant", "content": "Your order has been successfully placed! Order ID: fake-old-id"},
+        ]
+    )
+    d1 = client.post(
+        "/api/chat", headers=headers, json={"message": "make it 2 and place the order"}
+    ).json()
+    assert d1["latest_order"] is None
+    assert "not placed yet" in d1["reply"].lower()
+    assert "fake-old-id" not in d1["reply"]
+    assert d1["confirmation_state"] is not None
+
+    # 2) Asking 'Uh can I cancel it' must hide cancel_order from the LLM tool list.
+    fake_inq = _FakeLLM([{"role": "assistant", "content": "Yes, you can still cancel it."}])
+    client.app.state.llm_client_override = fake_inq
+    d2 = client.post("/api/chat", headers=headers, json={"message": "Uh can I cancel it"}).json()
+    assert "cancel_order" not in fake_inq.seen_tool_names[0]
+    assert "track_order" in fake_inq.seen_tool_names[0]

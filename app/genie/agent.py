@@ -10,6 +10,8 @@ from app.genie.gates import (
     evaluate_gate,
     is_clear_cart_agreed,
     sanitize_tool_args,
+    claims_order_placed,
+    is_cancel_inquiry
 )
 from app.genie.llm import LLMError, OpenAICompatLLM
 from app.genie.mcp_client import MCPHttpClient, MCPToolResult, mcp_tools_to_openai
@@ -167,6 +169,33 @@ def _build_pending_confirmation_payload(
 def _chunk_text(text: str, chunk_size: int = 32) -> list[str]:
     return [text[i : i + chunk_size] for i in range(0, len(text), chunk_size)] or [""]
 
+def _format_unplaced_preview_reply(
+    preview: dict[str, Any] | None,
+    cart: dict[str, Any] | None,
+) -> str:
+    """Deterministic fallback when the LLM hallucinates order placement without place_order succeeding."""
+    src = preview or cart
+    if isinstance(src, dict) and src.get("items"):
+        rest = src.get("restaurant_name") or "the restaurant"
+        lines = [
+            f"- {item.get('quantity', 1)}x {item.get('name', 'Item')} — Rs {item.get('line_total', 0)}"
+            for item in src["items"]
+        ]
+        total = src.get("total_amount", 0)
+        eta = src.get("eta_minutes")
+        eta_str = f", ETA: {eta} minutes" if eta is not None else ""
+        hv_note = (
+            "\nNote: This order is above Rs 2,000 and requires two confirmations."
+            if (preview or {}).get("requires_high_value_ack")
+            else ""
+        )
+        return (
+            f"Your cart from **{rest}** is updated and ready (not placed yet — please confirm first):\n"
+            + "\n".join(lines)
+            + f"\n- **Total Amount:** Rs {total}{eta_str}{hv_note}\n\n"
+            "Would you like me to place this order?"
+        )
+    return "No order has been placed yet. Let me know which items you'd like to preview and confirm."
 
 async def run_turn_stream(
     *,
@@ -235,6 +264,8 @@ async def run_turn_stream(
     tool_trace: list[dict[str, Any]] = []
     latest_order: dict[str, Any] | None = None
     latest_preview: dict[str, Any] | None = None
+    placed_this_turn = False       
+    tracked_this_turn = False
 
     # (f) High-value first confirmation: immediately ask the mandatory Rs 2,000 second question!
     if decision.need_second_confirmation:
@@ -263,6 +294,9 @@ async def run_turn_stream(
     # (c) Expose ONLY allowed_tools(...) to the LLM (place_order is hidden unless gate opened).
     all_tool_names = [t["name"] for t in mcp_tools]
     visible_names = set(allowed_tools(all_tool_names, decision))
+    cancel_inquiry = is_cancel_inquiry(effective_user_message)
+    if cancel_inquiry:
+        visible_names.discard("cancel_order")
     visible_mcp_tools = [t for t in mcp_tools if t["name"] in visible_names]
     llm_tools = mcp_tools_to_openai(visible_mcp_tools)
 
@@ -278,6 +312,16 @@ async def run_turn_stream(
                     f"acknowledge_high_value={decision.allow_high_value_ack}). "
                     "Call place_order ONCE immediately using this exact confirmation_id. "
                     "Do NOT call view_cart, add_to_cart, preview_order, or search_restaurants first."
+                ),
+            }
+        )
+    if cancel_inquiry:
+        runtime_messages.append(
+            {
+                "role": "system",
+                "content": (
+                    "The user is only asking WHETHER they can cancel their order — do NOT cancel it. "
+                    "Call track_order to check can_cancel and answer clearly."
                 ),
             }
         )
@@ -409,6 +453,7 @@ async def run_turn_stream(
                         )
                 elif tool_name == "place_order":
                     latest_order = res.structured
+                    placed_this_turn = True
                     active_state = None
                     latest_preview = None
                     current_cart = {
@@ -427,6 +472,8 @@ async def run_turn_stream(
                     )
                 elif tool_name in {"track_order", "cancel_order"}:
                     latest_order = res.structured
+                    if tool_name == "track_order":   
+                        tracked_this_turn = True
             elif res.is_error and tool_name == "place_order":
                 # Dead/expired/rejected confirmation -> disarm gate so model doesn't loop retries.
                 active_state = None
@@ -450,6 +497,10 @@ async def run_turn_stream(
     if not final_reply:
         final_reply = "I've updated everything based on the tools above. How would you like to proceed?"
 
+    if not placed_this_turn and claims_order_placed(final_reply):                  
+        if latest_preview is not None or not tracked_this_turn:                    
+            final_reply = _format_unplaced_preview_reply(latest_preview, current_cart)  
+            
     for chunk in _chunk_text(final_reply):
         yield {"type": "delta", "text": chunk}
 
