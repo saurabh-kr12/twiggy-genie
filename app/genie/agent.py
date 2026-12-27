@@ -177,6 +177,8 @@ async def run_turn_stream(
     action: dict[str, Any] | None,
     mcp_client: MCPHttpClient,
     llm_client: OpenAICompatLLM | None = None,
+    memory_summary: str | None = None,
+    context_summary: str | None = None,
 ) -> AsyncGenerator[dict[str, Any], None]:
     """Execute one Genie turn through real MCP tools + code gates, yielding SSE event dicts."""
     llm = llm_client or OpenAICompatLLM()
@@ -198,7 +200,11 @@ async def run_turn_stream(
         effective_user_message = "Yes, confirm and place the order."
 
     # (a) Rebuild system prompt fresh from Postgres profile every turn.
-    system_prompt = build_system_prompt(profile)
+    system_prompt = build_system_prompt(
+        profile,
+        memory_summary=memory_summary,
+        context_summary=context_summary,
+    )
 
     # (b) Fetch tool list and CURRENT cart via MCP, compute REAL cart hash, and evaluate gate.
     yield {"type": "status", "message": "Checking your cart and profile..."}

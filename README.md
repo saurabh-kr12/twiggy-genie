@@ -46,19 +46,21 @@ npx @modelcontextprotocol/inspector
 
 ## 2. Feature Status
 
-| Area | Feature | Status | Verification |
-| --- | --- | --- | --- |
-| **Auth & Profiles** | Signup, Login, Logout (Argon2id + SHA-256 opaque bearer tokens), live Profile edit, `/api/eval/token`, strict per-user isolation | Complete | `tests/test_auth.py`, `tests/test_orders.py` |
-| **Catalog & Seeding** | 8-table PostgreSQL schema, idempotent upsert seeder, closed-restaurant state, prompt-injection detection & sanitization (`safe_description`) | Complete | `tests/test_seed.py` |
-| **Discovery & ETA** | Per-dish multi-constraint filtering (price, spice, ETA, diet, allergens), deterministic Haversine + prep ETA, `did_you_mean` fallback, safe menu view | Complete | `tests/test_discovery.py`, `tests/test_eta.py` |
-| **Cart & Atomic Orders** | `add_to_cart` (`add`/`set`/remove/switch-restaurant guard), `view_cart`, `preview_order` (5-min cart-hash-bound `cfm_` token), atomic `place_order`, `track_order`, early-only `cancel_order` | Complete | `tests/test_confirmations.py`, `tests/test_orders.py` |
-| **Order Lifecycle** | Workerless timestamp-derived progression (`PLACED -> ACCEPTED -> PREPARING -> OUT_FOR_DELIVERY -> DELIVERED / CANCELLED`) with `SIM_SPEED=5` in prod | Complete | `tests/test_lifecycle.py` |
-| **Guardrails (Code-Level)** | Fail-closed diet & allergen gate (`nut`/`nuts` expansion, zero blocked ID leakage), sanitized untrusted descriptions, Rs 2,000 two-turn confirmation gate, `place_order` tool hiding + argument sanitization | Complete | `tests/test_guardrails.py`, `tests/test_genie_gates.py`, `tests/test_genie_agent.py` |
-| **Remote MCP Server** | Official `mcp` SDK v2 stateless Streamable HTTP at `/mcp`, exact 8 tools, ASGI Bearer auth (`request.state.user_id`), typed `outputSchema`, `ToolAnnotations`, recoverable `ToolError`s, CORS | Complete | `tests/test_mcp.py` (incl. 10-way concurrent isolation) + live MCP Inspector |
-| **Genie Agent & Web UI** | OpenAI-compatible Gemini primary (`gemini-3.5-flash-lite`) + Groq fallback (`openai/gpt-oss-120b`), real MCP client, SSE streaming UI, collapsible tool traces, structured confirm buttons, live cart & order panel | Complete | `tests/test_genie_agent.py` + live Vercel UI |
-| **40-Intent Evals** | Automated live runner + ground-truth deterministic scorer (`40/40`, 0 safety violations) | Complete | `tests/eval_runner.py`, `tests/eval_scorer.py`, [`EVALS.md`](EVALS.md) |
-
----
+| Requirement | Feature | Status | Verification |
+| :--- | :--- | :--- | :--- |
+| **M1 — Auth & Profile** | Signup, Login, Logout (Argon2id + SHA-256 opaque bearer tokens), live Profile edit (`address`, `diet`, `allergens`, `budget`), `/api/eval/token`, per-user isolation | Complete | `tests/test_auth.py`, `tests/test_orders.py` |
+| **M2 — Commerce API** | Per-dish multi-constraint search (cuisine, veg, price, rating, Haversine + prep ETA), menus, carts, closed-restaurant block, simulated lifecycle (`PLACED -> DELIVERED / CANCELLED`) | Complete | `tests/test_discovery.py`, `tests/test_eta.py`, `tests/test_lifecycle.py`, `tests/test_orders.py` |
+| **M3 — Remote MCP Server** | Official `mcp` SDK v2 stateless Streamable HTTP at `/mcp`, exact 8 typed tools (`outputSchema`, `ToolAnnotations`, `ToolError`), Bearer auth middleware (`request.state.user_id`), atomic `confirmation_id` | Complete | `tests/test_mcp.py` (incl. 10-way concurrent isolation) + live MCP Inspector |
+| **M4 — Genie Agent** | Natural-language ordering over `/mcp`, multi-turn edits/swaps, single clarifying question on ambiguity, cart preview + explicit confirmation before ordering | Complete | `tests/test_genie_agent.py`, live 9-turn Vercel trace |
+| **M5 — Code Guardrails** | Fail-closed `is_dish_allowed` (allergens + diet + zero blocked ID leakage), sanitized prompt-injected descriptions, Rs 2,000 two-turn gate, agent `place_order` tool hiding + arg sanitization | Complete | `tests/test_guardrails.py`, `tests/test_confirmations.py`, `tests/test_genie_gates.py`, `tests/test_seed.py` |
+| **M6 — Evals** | 40-intent live runner + ground-truth deterministic scorer reporting pass rate, violations, avg tool calls, latency, and cost | Complete | `tests/eval_runner.py`, `tests/eval_scorer.py`, [`EVALS.md`](EVALS.md) |
+| **G1 — Streaming & Tool Trace** | Real-time SSE chat (`POST /api/chat/stream`) with collapsible MCP tool-call trace cards | Complete | `tests/test_genie_agent.py`, live Web UI |
+| **G2 — Preference Memory** | Summarizes past non-cancelled orders ("your usual") and re-validates every dish against live `is_dish_allowed` | Complete | `tests/test_good_to_have.py` |
+| **G3 — Live Order Tracking in Chat** | `GET /api/orders/{id}/stream` SSE stream over MCP `track_order` pushing live status cards directly into the chat | Complete | `tests/test_good_to_have.py`, live Web UI |
+| **Bonus — Hinglish** | Natural Hinglish replies + Hinglish confirmations/rejections (`haan`, `kar do`, `theek hai`, `bilkul`, `nahi`, `ruko`) in code gate | Complete | `tests/test_genie_gates.py`, `app/genie/policy.py` |
+| **Bonus — Voice Ordering** | Speech-in (`SpeechRecognition`, `en-IN` mic button) and speech-out (`speechSynthesis` toggle) in the Web UI | Complete | `app/static/index.html` (Chrome/Edge) |
+| **Bonus — Time & Weather Suggestions** | IST meal-slot awareness + cached Open-Meteo city weather (`1.2s` fail-safe timeout) as optional prompt context | Complete | `tests/test_good_to_have.py` |
+| **Bonus — Group Orders** | Multi-user shared cart link | Not Built (Out of Scope for v1) | Intentionally skipped to keep the 8-table schema frozen |
 
 ## 3. Evaluation Results
 
@@ -133,6 +135,7 @@ Copy `.env.example` to `.env` locally and configure the same keys in Vercel Proj
 | `GROQ_MODEL` | No | `openai/gpt-oss-120b` | Active Groq tool-calling model ID |
 | `USE_INPROCESS_MCP` | No | `true` | `true`: Genie calls mounted `/mcp` via in-process ASGI JSON-RPC; `false`: uses HTTP `MCP_BASE_URL` |
 | `MCP_BASE_URL` | No | `<origin>/mcp` | Explicit `/mcp` URL used when `USE_INPROCESS_MCP=false` |
+|`ENABLE_WEATHER_CONTEXT` | No | `true` | Injects cached Open-Meteo city weather (1.2s fail-safe timeout) into Genie context|
 
 ---
 
@@ -154,3 +157,4 @@ AI assistance (Gemini) was used as a design reviewer, pair-programmer, and test-
 * **Module 4 (Remote MCP Server at `/mcp`):** Used AI to wire official `mcp` SDK v2 (`MCPServer`) stateless Streamable HTTP, custom ASGI Bearer middleware (`request.state.user_id`), CORS, `create_app()` factory lifespan, and concurrent two-token isolation tests; independently verified live tool calls in MCP Inspector.
 * **Module 5 (Genie Agent, Code Gates & Streaming UI):** Implemented `app/genie/policy.py` and `app/genie/gates.py` (`is_affirmative`, `evaluate_gate`, `allowed_tools`, `sanitize_tool_args`) with unit tests independently; AI reviewed malformed `from_dict` state handling and sticky high-value rejection state, and helped scaffold the Gemini/Groq LLM client, Streamable HTTP MCP client, SSE endpoints, and single-page UI. Caught a live >6-turn confirmation-gate deadlock during Vercel dogfooding, traced root cause to trimmed-history turn counting, and added a regression test.
 * **Module 6 (40-Intent Evals, Hardening & Docs):** Built the deterministic ground-truth `eval_scorer.py` and multi-turn `eval_runner.py` with AI assistance, ran baseline (`38/40`) and final (`40/40`, 0 safety violations) live sweeps against Vercel, fixed tool-cap synthesis, mid-turn cart-mutation locking, bulk-order budget handling, and in-process ASGI MCP transport, and finalized `ARCHITECTURE.md`, `EVALS.md`, `README.md`, and `DECISIONS.md`.
+* **Good-to-Have & Bonus Extensions (G2, G3, Voice, Time/Weather & UI Polish):** With AI assistance, added G2 preference memory (`app/genie/memory.py`, batch-loading `Dish`/`Restaurant` rows and re-validating past orders against live `is_dish_allowed` after `pytest` caught an `Order.restaurant_name` mismatch), G3 live SSE order updates pushed into chat (`GET /api/orders/{order_id}/stream` in 25s auto-reconnecting windows over MCP `track_order`), browser Web Speech API (`en-IN`) voice input/output, and IST meal-slot + cached Open-Meteo weather context (`1.2s` fail-safe timeout). Also fixed two issues caught during manual Vercel testing—passing the active `confirmation_id` on open-gate turns (disarming on `place_order` failures) and replacing free-text allergen inputs with toggle chips + clean 422 error messages—bringing the full suite to 126/126 passing tests.

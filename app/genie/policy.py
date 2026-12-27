@@ -56,14 +56,33 @@ Be brief and friendly. Reply in the language the user writes in (English or Hing
 """
 
 
-def build_system_prompt(profile: dict) -> str:
-    """Fill the policy with the user's CURRENT profile (call this on every turn)."""
+def build_system_prompt(
+    profile: dict,
+    memory_summary: str | None = None,
+    context_summary: str | None = None,
+) -> str:
+    """Fill the policy with the user's CURRENT profile, optional past-order memory, and time/weather context."""
     allergens = profile.get("allergens") or []
     budget = profile.get("budget")
-    return POLICY.format(
+    prompt = POLICY.format(
         city=profile.get("city") or "unknown",
         diet=profile.get("diet") or "unknown",
         allergens=", ".join(allergens) if allergens else "none",
         budget=f"Rs {budget}" if budget else "not set",
         address=profile.get("address") or "not set (use the default for the city)",
     )
+    if memory_summary:
+        prompt += (
+            "\nPAST ORDER MEMORY (safe items from this user's prior orders):\n"
+            f"{memory_summary}\n"
+            "If the user asks for 'my usual', 'same as last time', or 'order again', offer or prepare "
+            "their matching favorite dish via tools (still verify with add_to_cart + preview_order + confirmation).\n"
+        )
+    if context_summary:
+        prompt += (
+            "\nCURRENT TIME & WEATHER CONTEXT (optional tie-breaker only):\n"
+            f"{context_summary}\n"
+            "Use this only as gentle inspiration when recommending options; never override explicit user "
+            "constraints and still ask ONE clarifying question on completely vague requests like 'something nice'.\n"
+        )
+    return prompt

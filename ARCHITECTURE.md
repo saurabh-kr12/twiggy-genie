@@ -107,7 +107,7 @@ users (1) ──────────< auth_tokens (N)
 | **`carts`** | `user_id` (PK & FK -> `users.id`) | `restaurant_id` (FK -> `restaurants.id`, nullable), `updated_at` | Enforces single-active-cart and single-restaurant-per-cart invariants per user. |
 | **`cart_items`** | `(user_id, dish_id)` | `quantity` (`int > 0`), FK -> `carts.user_id` & `dishes.id` | Line items in the user's active cart. Joined with `dishes` to compute deterministic cart hashes, totals, and `max(prep_minutes) + travel` ETA. |
 | **`order_confirmations`** | `id` (`cfm_...`) | `user_id` (FK), `restaurant_id` (FK), `cart_hash` (SHA-256), `total_amount`, `requires_high_value_ack` (`bool`), `expires_at` (`timestamptz`), `used_at` (`timestamptz`, nullable), `order_id` (nullable) | Server-side single-use confirmation lock (5-min TTL). Claimed via one atomic `UPDATE ... WHERE ... RETURNING` in the same DB transaction as order insert and cart clear. |
-| **`orders`** | `id` (UUID str) | `user_id` (FK), `restaurant_id` (FK), `restaurant_name`, `items_snapshot` (`JSONB`), `total_amount`, `delivery_address`, `delivery_lat`, `delivery_lng`, `eta_minutes`, `placed_at` (`timestamptz`), `cancelled_at` (`timestamptz`, nullable) | Immutable order snapshot (price/name immune to later menu edits). Live status is derived purely from `(placed_at, eta_minutes, cancelled_at, now, SIM_SPEED)`. |
+| **`orders`** | `id` (UUID str) | `user_id` (FK), `restaurant_id` (FK), `items_snapshot` (`JSONB`), `total_amount`, `delivery_address`, `delivery_lat`, `delivery_lng`, `eta_minutes`, `placed_at` (`timestamptz`), `cancelled_at` (`timestamptz`, nullable) | Immutable order snapshot (price/name immune to later menu edits). Live status is derived purely from `(placed_at, eta_minutes, cancelled_at, now, SIM_SPEED)`. |
 
 ---
 
@@ -126,7 +126,7 @@ users (1) ──────────< auth_tokens (N)
 
 ---
 
-## 4. Scaling Bottlenecks & 100x Production Roadmap
+## 4. Scaling Bottlenecks & Production Roadmap
 
 1. **Dish Search & Filtering:** Currently loads a city's ~20 restaurants (~500 dishes) in Python (~5ms). At 50,000 restaurants, push filtering into Postgres using **PostGIS** (`ST_DWithin` for ETA/radius), **`JSONB` GIN indexes** (`NOT (allergens ?| :user_allergens)`), and **`pg_trgm`/`tsvector`** for `did_you_mean`.
 2. **Auth Read Amplification:** Cache `token_hash -> user_profile` in **Redis** (30–60s TTL) with synchronous invalidation on `POST /api/auth/logout` and `PATCH /api/profile`.
