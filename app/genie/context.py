@@ -31,12 +31,12 @@ def get_meal_slot(now_utc: datetime | None = None) -> tuple[str, str]:
 
 def _describe_weather(temp_c: float | None, code: int | None) -> str:
     if code in _RAIN_CODES:
-        return f"rainy ({temp_c:.0f}C) — great for hot, spicy comfort food" if temp_c is not None else "rainy — great for hot comfort food"
+        return f"rainy ({temp_c:.0f}C) - great for hot, spicy comfort food" if temp_c is not None else "rainy - great for hot comfort food"
     if temp_c is not None:
         if temp_c >= 33.0:
-            return f"hot ({temp_c:.0f}C) — light meals, salads, or cool desserts fit well"
+            return f"hot ({temp_c:.0f}C) - light meals, salads, or cool desserts fit well"
         if temp_c <= 20.0:
-            return f"cool ({temp_c:.0f}C) — warm curries, soups, or biryani fit well"
+            return f"cool ({temp_c:.0f}C) - warm curries, soups, or biryani fit well"
         return f"pleasant ({temp_c:.0f}C)"
     return ""
 
@@ -76,7 +76,7 @@ async def build_context_summary(
 ) -> str:
     slot, hint = get_meal_slot(now_utc)
     now_ist = (now_utc or datetime.now(timezone.utc)).astimezone(_IST)
-    parts = [f"- Local time (IST): {now_ist.strftime('%I:%M %p')} ({slot} — {hint})"]
+    parts = [f"- Local time (IST): {now_ist.strftime('%I:%M %p')} ({slot} - {hint})"]
     weather = await fetch_city_weather(lat, lng)
     if weather:
         parts.append(f"- Current weather in {city or 'user city'}: {weather}")

@@ -178,7 +178,7 @@ def _format_unplaced_preview_reply(
     if isinstance(src, dict) and src.get("items"):
         rest = src.get("restaurant_name") or "the restaurant"
         lines = [
-            f"- {item.get('quantity', 1)}x {item.get('name', 'Item')} — Rs {item.get('line_total', 0)}"
+            f"- {item.get('quantity', 1)}x {item.get('name', 'Item')} - Rs {item.get('line_total', 0)}"
             for item in src["items"]
         ]
         total = src.get("total_amount", 0)
@@ -190,7 +190,7 @@ def _format_unplaced_preview_reply(
             else ""
         )
         return (
-            f"Your cart from **{rest}** is updated and ready (not placed yet — please confirm first):\n"
+            f"Your cart from **{rest}** is updated and ready (not placed yet - please confirm first):\n"
             + "\n".join(lines)
             + f"\n- **Total Amount:** Rs {total}{eta_str}{hv_note}\n\n"
             "Would you like me to place this order?"
@@ -272,7 +272,7 @@ async def run_turn_stream(
         total_amt = (current_cart or {}).get("total_amount")
         total_str = f" (Rs {total_amt})" if total_amt is not None else ""
         reply = (
-            f"Just to double-check — your order total is above Rs 2,000{total_str}. "
+            f"Just to double-check - your order total is above Rs 2,000{total_str}. "
             "Are you sure you want me to place this order? Reply 'yes' or click Confirm High-Value Order to proceed."
         )
         for chunk in _chunk_text(reply):
@@ -320,7 +320,7 @@ async def run_turn_stream(
             {
                 "role": "system",
                 "content": (
-                    "The user is only asking WHETHER they can cancel their order — do NOT cancel it. "
+                    "The user is only asking WHETHER they can cancel their order - do NOT cancel it. "
                     "Call track_order to check can_cancel and answer clearly."
                 ),
             }
@@ -500,7 +500,7 @@ async def run_turn_stream(
     if not placed_this_turn and claims_order_placed(final_reply):                  
         if latest_preview is not None or not tracked_this_turn:                    
             final_reply = _format_unplaced_preview_reply(latest_preview, current_cart)  
-            
+
     for chunk in _chunk_text(final_reply):
         yield {"type": "delta", "text": chunk}
 

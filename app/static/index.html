@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Twiggy Genie — AI Food Ordering</title>
+  <title>Twiggy Genie - AI Food Ordering</title>
   <script src="https://cdn.tailwindcss.com"></script>
 </head>
 
@@ -203,11 +203,11 @@
     const ALLERGENS = ['dairy', 'egg', 'gluten', 'peanut', 'shellfish', 'soy', 'tree_nut'];
     const STEPS = ['PLACED', 'ACCEPTED', 'PREPARING', 'OUT_FOR_DELIVERY', 'DELIVERED'];
     const STATUS_COPY = {
-      PLACED: 'Order placed — waiting for restaurant acceptance.',
+      PLACED: 'Order placed - waiting for restaurant acceptance.',
       ACCEPTED: 'Restaurant accepted your order!',
       PREPARING: 'Kitchen is preparing your food.',
       OUT_FOR_DELIVERY: 'Delivery partner is on the way!',
-      DELIVERED: 'Order delivered — enjoy your meal!',
+      DELIVERED: 'Order delivered - enjoy your meal!',
       CANCELLED: 'Order cancelled.'
     };
 
@@ -488,7 +488,7 @@
       const btn = document.getElementById('confirmBtn');
       if (pendingConfirmation.awaiting_second_confirmation) {
         document.getElementById('confirmText').textContent =
-          `High-value order (Rs ${pendingConfirmation.total_amount ?? '?'} > Rs 2,000) — Second confirmation required`;
+          `High-value order (Rs ${pendingConfirmation.total_amount ?? '?'} > Rs 2,000) - Second confirmation required`;
         btn.textContent = 'Yes, Confirm High-Value Order';
       } else {
         document.getElementById('confirmText').textContent =

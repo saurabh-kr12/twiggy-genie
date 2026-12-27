@@ -1,4 +1,4 @@
-# Twiggy Genie — System Architecture
+# Twiggy Genie - System Architecture
 
 Twiggy Genie is a guardrailed, MCP-powered food-ordering platform built on FastAPI, PostgreSQL (Neon), and the official `mcp` Python SDK v2, deployed serverlessly on Vercel.
 

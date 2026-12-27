@@ -2,7 +2,7 @@
 
 All business rules and guardrails stay in app/services/ so REST and MCP share one
 code path. User identity is authenticated at the ASGI boundary (Authorization: Bearer)
-and attached to Starlette request.state — never a ContextVar or tool parameter.
+and attached to Starlette request.state - never a ContextVar or tool parameter.
 """
 from collections.abc import Callable, Generator
 from contextlib import contextmanager
