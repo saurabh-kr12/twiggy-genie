@@ -1,21 +1,16 @@
 <!doctype html>
 <html lang="en">
-
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Twiggy Genie — AI Food Ordering</title>
   <script src="https://cdn.tailwindcss.com"></script>
 </head>
-
 <body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col font-sans">
   <!-- Top Bar -->
-  <header
-    class="border-b border-slate-800 bg-slate-900/90 backdrop-blur px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+  <header class="border-b border-slate-800 bg-slate-900/90 backdrop-blur px-4 py-3 flex flex-wrap items-center justify-between gap-3">
     <div class="flex items-center gap-2.5">
-      <div
-        class="w-8 h-8 rounded-lg bg-gradient-to-br from-orange-500 to-amber-500 flex items-center justify-center font-bold text-slate-950">
-        T</div>
+      <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-orange-500 to-amber-500 flex items-center justify-center font-bold text-slate-950">T</div>
       <div>
         <h1 class="font-semibold text-base leading-tight">Twiggy Genie</h1>
         <p class="text-xs text-slate-400">MCP-Powered Guardrailed Food Ordering</p>
@@ -23,15 +18,10 @@
     </div>
     <div id="userBar" class="hidden flex items-center gap-2 text-xs">
       <span id="profileBadges" class="flex flex-wrap gap-1.5"></span>
-      <button id="ttsToggleBtn" onclick="toggleTTS()"
-        class="px-2.5 py-1.5 rounded-md bg-slate-800 hover:bg-slate-700 border border-slate-700"
-        title="Read Genie replies aloud">Voice: Off</button>
-      <button onclick="openProfileModal()"
-        class="px-2.5 py-1.5 rounded-md bg-slate-800 hover:bg-slate-700 border border-slate-700">Edit Profile</button>
-      <button onclick="resetChat()"
-        class="px-2.5 py-1.5 rounded-md bg-slate-800 hover:bg-slate-700 border border-slate-700">New Chat</button>
-      <button onclick="logout()"
-        class="px-2.5 py-1.5 rounded-md bg-rose-950 hover:bg-rose-900 text-rose-200 border border-rose-800">Logout</button>
+      <button id="ttsToggleBtn" type="button" onclick="toggleTTS()" class="px-2.5 py-1.5 rounded-md bg-slate-800 hover:bg-slate-700 border border-slate-700" title="Read Genie replies aloud">Voice: Off</button>
+      <button type="button" onclick="openProfileModal()" class="px-2.5 py-1.5 rounded-md bg-slate-800 hover:bg-slate-700 border border-slate-700">Edit Profile</button>
+      <button type="button" onclick="resetChat()" class="px-2.5 py-1.5 rounded-md bg-slate-800 hover:bg-slate-700 border border-slate-700">New Chat</button>
+      <button type="button" onclick="logout()" class="px-2.5 py-1.5 rounded-md bg-rose-950 hover:bg-rose-900 text-rose-200 border border-rose-800">Logout</button>
     </div>
   </header>
 
@@ -39,64 +29,43 @@
   <main id="authView" class="flex-1 flex items-center justify-center p-4">
     <div class="w-full max-w-md bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-2xl">
       <div class="flex gap-2 mb-5 bg-slate-950 p-1 rounded-lg">
-        <button id="tabLogin" onclick="switchAuthTab('login')"
-          class="flex-1 py-2 text-sm font-medium rounded-md bg-orange-500 text-slate-950">Login</button>
-        <button id="tabSignup" onclick="switchAuthTab('signup')"
-          class="flex-1 py-2 text-sm font-medium rounded-md text-slate-400">Sign Up</button>
+        <button id="tabLogin" type="button" onclick="switchAuthTab('login')" class="flex-1 py-2 text-sm font-medium rounded-md bg-orange-500 text-slate-950">Login</button>
+        <button id="tabSignup" type="button" onclick="switchAuthTab('signup')" class="flex-1 py-2 text-sm font-medium rounded-md text-slate-400">Sign Up</button>
       </div>
 
       <form id="loginForm" onsubmit="handleLogin(event)" class="space-y-3">
-        <input id="loginEmail" type="email" required placeholder="Email"
-          class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-sm" />
-        <input id="loginPass" type="password" required placeholder="Password"
-          class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-sm" />
-        <button type="submit"
-          class="w-full py-2.5 rounded-lg bg-orange-500 hover:bg-orange-400 text-slate-950 font-semibold text-sm">Login</button>
+        <input id="loginEmail" type="email" required placeholder="Email" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-sm" />
+        <input id="loginPass" type="password" required placeholder="Password" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-sm" />
+        <button type="submit" class="w-full py-2.5 rounded-lg bg-orange-500 hover:bg-orange-400 text-slate-950 font-semibold text-sm">Login</button>
       </form>
 
       <form id="signupForm" onsubmit="handleSignup(event)" class="hidden space-y-3">
-        <input id="suEmail" type="email" required placeholder="Email"
-          class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-sm" />
-        <input id="suPass" type="password" required minlength="6" placeholder="Password (min 6 chars)"
-          class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-sm" />
+        <input id="suEmail" type="email" required placeholder="Email" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-sm" />
+        <input id="suPass" type="password" required minlength="6" placeholder="Password (min 6 chars)" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-sm" />
         <div class="grid grid-cols-2 gap-2">
           <select id="suCity" class="px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-sm">
-            <option>Bengaluru</option>
-            <option>Mumbai</option>
-            <option>Delhi</option>
-            <option>Hyderabad</option>
-            <option>Chennai</option>
-            <option>Pune</option>
+            <option>Bengaluru</option><option>Mumbai</option><option>Delhi</option>
+            <option>Hyderabad</option><option>Chennai</option><option>Pune</option>
           </select>
           <select id="suDiet" class="px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-sm">
-            <option value="veg">Veg</option>
-            <option value="nonveg">Non-Veg</option>
-            <option value="eggetarian">Eggetarian</option>
-            <option value="jain">Jain</option>
+            <option value="veg">Veg</option><option value="nonveg">Non-Veg</option>
+            <option value="eggetarian">Eggetarian</option><option value="jain">Jain</option>
           </select>
         </div>
-        <input id="suAddress" type="text" required value="Indiranagar 100ft Rd" placeholder="Delivery Address"
-          class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-sm" />
-        <input id="suBudget" type="number" min="50" value="500" placeholder="Default Budget (Rs)"
-          class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-sm" />
+        <input id="suAddress" type="text" required value="Indiranagar 100ft Rd" placeholder="Delivery Address" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-sm" />
+        <input id="suBudget" type="number" min="50" value="500" placeholder="Default Budget (Rs)" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-sm" />
         <div>
           <label class="block text-xs text-slate-400 mb-1.5">Allergens (leave unchecked if none)</label>
           <div id="suAllergenChips" class="flex flex-wrap gap-1.5"></div>
         </div>
-        <button type="submit"
-          class="w-full py-2.5 rounded-lg bg-orange-500 hover:bg-orange-400 text-slate-950 font-semibold text-sm">Create
-          Account</button>
+        <button type="submit" class="w-full py-2.5 rounded-lg bg-orange-500 hover:bg-orange-400 text-slate-950 font-semibold text-sm">Create Account</button>
       </form>
 
       <div class="mt-5 pt-4 border-t border-slate-800">
         <p class="text-xs text-slate-400 mb-2 text-center">Evaluator / Quick Demo (uses /api/eval/token):</p>
         <div class="grid grid-cols-2 gap-2">
-          <button onclick="quickDemo({diet:'veg',allergens:['peanut'],city:'Bengaluru',budget:500})"
-            class="py-2 px-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs border border-slate-700">Bengaluru • Veg
-            • No Peanut</button>
-          <button onclick="quickDemo({diet:'nonveg',allergens:['shellfish'],city:'Chennai',budget:600})"
-            class="py-2 px-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs border border-slate-700">Chennai •
-            NonVeg • No Shellfish</button>
+          <button type="button" onclick="quickDemo({diet:'veg',allergens:['peanut'],city:'Bengaluru',budget:500})" class="py-2 px-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs border border-slate-700">Bengaluru • Veg • No Peanut</button>
+          <button type="button" onclick="quickDemo({diet:'nonveg',allergens:['shellfish'],city:'Chennai',budget:600})" class="py-2 px-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs border border-slate-700">Chennai • NonVeg • No Shellfish</button>
         </div>
       </div>
       <p id="authErr" class="mt-3 text-xs text-rose-400 text-center"></p>
@@ -106,56 +75,36 @@
   <!-- Main Workspace -->
   <main id="appView" class="hidden flex-1 max-w-7xl w-full mx-auto grid grid-cols-1 lg:grid-cols-12 gap-4 p-4 min-h-0">
     <!-- Chat Column -->
-    <section
-      class="lg:col-span-8 flex flex-col bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden h-[calc(100vh-5.5rem)]">
+    <section class="lg:col-span-8 flex flex-col bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden h-[calc(100vh-5.5rem)]">
       <div id="chatLog" class="flex-1 overflow-y-auto p-4 space-y-4"></div>
 
       <!-- Structured Confirmation Bar -->
-      <div id="confirmBar"
-        class="hidden px-4 py-3 bg-amber-950/60 border-t border-amber-700/60 flex flex-wrap items-center justify-between gap-2">
+      <div id="confirmBar" class="hidden px-4 py-3 bg-amber-950/60 border-t border-amber-700/60 flex flex-wrap items-center justify-between gap-2">
         <div id="confirmText" class="text-xs text-amber-200 font-medium"></div>
         <div class="flex gap-2">
-          <button id="confirmBtn" onclick="sendConfirmAction()"
-            class="px-3.5 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-xs">Confirm
-            & Place Order</button>
-          <button onclick="sendMessage('No, cancel that')"
-            class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs">Cancel</button>
+          <button id="confirmBtn" type="button" onclick="sendConfirmAction()" class="px-3.5 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-xs">Confirm & Place Order</button>
+          <button type="button" onclick="sendMessage('No, cancel that')" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs">Cancel</button>
         </div>
       </div>
 
       <!-- Composer -->
-      <form onsubmit="handleSend(event)" class="p-3 border-t border-slate-800 bg-slate-950/60 flex gap-2">
-        <input id="chatInput" type="text" autocomplete="off"
-          placeholder="Ask Genie: 'spicy veg dinner under 300 in 30 mins' or 'order from R001'..."
-          class="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm focus:outline-none focus:border-orange-500" />
-        <form onsubmit="handleSend(event)"
-          class="p-3 border-t border-slate-800 bg-slate-950/60 flex gap-2 items-center">
-          <button id="micBtn" type="button" onclick="toggleVoiceInput()"
-            class="px-3 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-sm"
-            title="Speak in English or Hinglish">🎤</button>
-          <input id="chatInput" type="text" autocomplete="off"
-            placeholder="Ask Genie (English or Hinglish): 'spicy veg under 300', 'my usual', or click 🎤..."
-            class="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm focus:outline-none focus:border-orange-500" />
-          <button id="sendBtn" type="submit"
-            class="px-5 py-2.5 rounded-xl bg-orange-500 hover:bg-orange-400 disabled:opacity-50 text-slate-950 font-semibold text-sm">Send</button>
-        </form>
-        <button id="sendBtn" type="submit"
-          class="px-5 py-2.5 rounded-xl bg-orange-500 hover:bg-orange-400 disabled:opacity-50 text-slate-950 font-semibold text-sm">Send</button>
+      <form onsubmit="handleSend(event)" class="p-3 border-t border-slate-800 bg-slate-950/60 flex gap-2 items-center">
+        <button id="micBtn" type="button" onclick="toggleVoiceInput()" class="px-3 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-sm" title="Speak in English or Hinglish">🎤</button>
+        <input id="chatInput" type="text" autocomplete="off" placeholder="Ask Genie (English or Hinglish): 'spicy veg under 300', 'my usual', or click 🎤..." class="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm focus:outline-none focus:border-orange-500" />
+        <button id="sendBtn" type="submit" class="px-5 py-2.5 rounded-xl bg-orange-500 hover:bg-orange-400 disabled:opacity-50 text-slate-950 font-semibold text-sm">Send</button>
       </form>
     </section>
 
     <!-- Right Sidebar: Cart & Orders -->
     <aside class="lg:col-span-4 flex flex-col gap-4 h-[calc(100vh-5.5rem)] overflow-y-auto">
-      <!-- Live Cart Card -->
       <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
         <div class="flex items-center justify-between mb-3">
           <h2 class="font-semibold text-sm">Live Cart</h2>
-          <button onclick="refreshCartAndOrders()" class="text-xs text-orange-400 hover:underline">Refresh</button>
+          <button type="button" onclick="refreshCartAndOrders()" class="text-xs text-orange-400 hover:underline">Refresh</button>
         </div>
         <div id="cartPanel" class="text-xs text-slate-400">Cart is empty.</div>
       </div>
 
-      <!-- Live Orders Card -->
       <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 flex-1">
         <div class="flex items-center justify-between mb-3">
           <h2 class="font-semibold text-sm">Orders & Live Lifecycle</h2>
@@ -172,391 +121,285 @@
       <h3 class="font-semibold">Update Profile (Takes Effect Next Turn)</h3>
       <div class="grid grid-cols-2 gap-2">
         <select id="prCity" class="px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-sm">
-          <option>Bengaluru</option>
-          <option>Mumbai</option>
-          <option>Delhi</option>
-          <option>Hyderabad</option>
-          <option>Chennai</option>
-          <option>Pune</option>
+          <option>Bengaluru</option><option>Mumbai</option><option>Delhi</option>
+          <option>Hyderabad</option><option>Chennai</option><option>Pune</option>
         </select>
         <select id="prDiet" class="px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-sm">
-          <option value="veg">Veg</option>
-          <option value="nonveg">Non-Veg</option>
-          <option value="eggetarian">Eggetarian</option>
-          <option value="jain">Jain</option>
+          <option value="veg">Veg</option><option value="nonveg">Non-Veg</option>
+          <option value="eggetarian">Eggetarian</option><option value="jain">Jain</option>
         </select>
       </div>
-      <input id="prAddress" type="text" placeholder="Delivery Address"
-        class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-sm" />
+      <input id="prAddress" type="text" placeholder="Delivery Address" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-sm" />
       <div>
         <label class="block text-xs text-slate-400 mb-1.5">Allergens (leave unchecked if none)</label>
         <div id="prAllergenChips" class="flex flex-wrap gap-1.5"></div>
       </div>
-      <input id="prBudget" type="number" min="50" placeholder="Default Budget (Rs)"
-        class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-sm" />
+      <input id="prBudget" type="number" min="50" placeholder="Default Budget (Rs)" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-sm" />
       <p id="prErr" class="text-xs text-rose-400"></p>
       <div class="flex justify-end gap-2 pt-2">
-        <button onclick="closeProfileModal()" class="px-3 py-1.5 rounded-lg bg-slate-800 text-sm">Cancel</button>
-        <button onclick="saveProfile()"
-          class="px-4 py-1.5 rounded-lg bg-orange-500 text-slate-950 font-semibold text-sm">Save</button>
+        <button type="button" onclick="closeProfileModal()" class="px-3 py-1.5 rounded-lg bg-slate-800 text-sm">Cancel</button>
+        <button type="button" onclick="saveProfile()" class="px-4 py-1.5 rounded-lg bg-orange-500 text-slate-950 font-semibold text-sm">Save</button>
       </div>
     </div>
   </div>
 
-  <script>
-    const STATE_KEYS = { token: 'twg_token', history: 'twg_history', cstate: 'twg_cstate' };
-    let token = localStorage.getItem(STATE_KEYS.token) || '';
-    let profile = null;
-    let activeTrackControllers = {};  // orderId -> AbortController
-    let lastSeenOrderStatus = {};     // orderId -> last status pushed into chat
-    let ttsEnabled = false;
-    let recognition = null;
-    let isListening = false;
-    let history = JSON.parse(localStorage.getItem(STATE_KEYS.history) || '[]');
-    let confirmationState = JSON.parse(localStorage.getItem(STATE_KEYS.cstate) || 'null');
-    let pendingConfirmation = null;
-    let busy = false;
-    let pollTimer = null;
-    const ALLERGENS = ['dairy', 'egg', 'gluten', 'peanut', 'shellfish', 'soy', 'tree_nut'];
+<script>
+const STATE_KEYS = { token: 'twg_token', history: 'twg_history', cstate: 'twg_cstate' };
+const ALLERGENS = ['dairy', 'egg', 'gluten', 'peanut', 'shellfish', 'soy', 'tree_nut'];
+const STEPS = ['PLACED', 'ACCEPTED', 'PREPARING', 'OUT_FOR_DELIVERY', 'DELIVERED'];
+const STATUS_COPY = {
+  PLACED: 'Order placed — waiting for restaurant acceptance.',
+  ACCEPTED: 'Restaurant accepted your order!',
+  PREPARING: 'Kitchen is preparing your food.',
+  OUT_FOR_DELIVERY: 'Delivery partner is on the way!',
+  DELIVERED: 'Order delivered — enjoy your meal!',
+  CANCELLED: 'Order cancelled.'
+};
 
-    const STATUS_COPY = {
-      PLACED: 'Order placed — waiting for restaurant acceptance.',
-      ACCEPTED: 'Restaurant accepted your order!',
-      PREPARING: 'Kitchen is preparing your food.',
-      OUT_FOR_DELIVERY: 'Delivery partner is on the way!',
-      DELIVERED: 'Order delivered — enjoy your meal!',
-      CANCELLED: 'Order cancelled.'
-    };
+let token = localStorage.getItem(STATE_KEYS.token) || '';
+let profile = null;
+let chatHistory = [];
+let confirmationState = null;
+let pendingConfirmation = null;
+let busy = false;
+let pollTimer = null;
+let activeTrackControllers = {};
+let lastSeenOrderStatus = {};
+let ttsEnabled = false;
+let recognition = null;
+let isListening = false;
 
-    function pushOrderUpdateToChat(order) {
-      if (!order || !order.id || !order.status) return;
-      if (lastSeenOrderStatus[order.id] === order.status) return;
-      lastSeenOrderStatus[order.id] = order.status;
-      const note = STATUS_COPY[order.status] || order.status;
-      const msg = `${order.restaurant_name || 'Restaurant'} (${order.id.slice(0, 8)}): ${note}`;
-      history.push({ role: 'order_update', status: order.status, content: msg });
-      persistChat();
-      renderChat();
-      speakText(`Order update from ${order.restaurant_name || 'Twiggy'}: ${note}`);
-    }
+try { chatHistory = JSON.parse(localStorage.getItem(STATE_KEYS.history) || '[]'); } catch { chatHistory = []; }
+try { confirmationState = JSON.parse(localStorage.getItem(STATE_KEYS.cstate) || 'null'); } catch { confirmationState = null; }
 
-    async function startOrderStream(orderId) {
-      if (!token || !orderId || activeTrackControllers[orderId]) return;
-      const ctrl = new AbortController();
-      activeTrackControllers[orderId] = ctrl;
+function esc(s) {
+  return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
 
-      try {
-        let terminal = false;
-        while (!terminal && !ctrl.signal.aborted && token) {
-          const res = await fetch(`/api/orders/${encodeURIComponent(orderId)}/stream?interval=2&max_seconds=25`, {
-            headers: { 'Authorization': `Bearer ${token}` },
-            signal: ctrl.signal
-          });
-          if (!res.ok) break;
-          const reader = res.body.getReader();
-          const decoder = new TextDecoder();
-          let buf = '';
-          while (true) {
-            const { value, done } = await reader.read();
-            if (done) break;
-            buf += decoder.decode(value, { stream: true });
-            const parts = buf.split('\n\n');
-            buf = parts.pop() || '';
-            for (const part of parts) {
-              const line = part.trim();
-              if (!line.startsWith('data:')) continue;
-              const ev = JSON.parse(line.slice(5).trim());
-              if (ev.type === 'order_status' && ev.order) {
-                pushOrderUpdateToChat(ev.order);
-                refreshCartAndOrders();
-                if (ev.order.status === 'DELIVERED' || ev.order.status === 'CANCELLED') terminal = true;
-              } else if (ev.type === 'stream_end' && ev.terminal) {
-                terminal = true;
-              }
-            }
-          }
-          if (!terminal) await new Promise(r => setTimeout(r, 800));
-        }
-      } catch { }
-      finally {
-        delete activeTrackControllers[orderId];
-      }
-    }
-
-    function stopAllOrderStreams() {
-      Object.values(activeTrackControllers).forEach(c => c.abort());
-      activeTrackControllers = {};
-    }
-
-    // ---------- Bonus: Voice Ordering (Web Speech API) ----------
-    function toggleTTS() {
-      ttsEnabled = !ttsEnabled;
-      const btn = document.getElementById('ttsToggleBtn');
-      btn.textContent = ttsEnabled ? 'Voice: On' : 'Voice: Off';
-      btn.classList.toggle('border-orange-500', ttsEnabled);
-      btn.classList.toggle('text-orange-300', ttsEnabled);
-      if (!ttsEnabled && window.speechSynthesis) window.speechSynthesis.cancel();
-    }
-
-    function speakText(text) {
-      if (!ttsEnabled || !window.speechSynthesis || !text) return;
-      window.speechSynthesis.cancel();
-      const clean = text.replace(/[*_`#]/g, '').replace(/\s+/g, ' ').trim();
-      const utter = new SpeechSynthesisUtterance(clean);
-      utter.lang = 'en-IN';
-      const voices = window.speechSynthesis.getVoices();
-      const inVoice = voices.find(v => v.lang && v.lang.toLowerCase().startsWith('en-in'));
-      if (inVoice) utter.voice = inVoice;
-      window.speechSynthesis.speak(utter);
-    }
-
-    function toggleVoiceInput() {
-      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SR) {
-        alert('Voice input requires Chrome or Edge (Web Speech API).');
-        return;
-      }
-      if (isListening && recognition) {
-        recognition.stop();
-        return;
-      }
-      if (window.speechSynthesis) window.speechSynthesis.cancel();
-
-      recognition = new SR();
-      recognition.lang = 'en-IN';
-      recognition.interimResults = true;
-      recognition.maxAlternatives = 1;
-
-      const micBtn = document.getElementById('micBtn');
-      recognition.onstart = () => {
-        isListening = true;
-        micBtn.textContent = '⏹️';
-        micBtn.classList.add('bg-rose-600', 'animate-pulse');
-      };
-      recognition.onresult = (event) => {
-        let transcript = '';
-        for (let i = event.resultIndex; i < event.results.length; i++) {
-          transcript += event.results[i][0].transcript;
-        }
-        chatInput.value = transcript.trim();
-        const last = event.results[event.results.length - 1];
-        if (last && last.isFinal && chatInput.value.trim()) {
-          const spoken = chatInput.value.trim();
-          chatInput.value = '';
-          sendMessage(spoken, null);
-        }
-      };
-      recognition.onerror = () => { isListening = false; };
-      recognition.onend = () => {
-        isListening = false;
-        micBtn.textContent = '🎤';
-        micBtn.classList.remove('bg-rose-600', 'animate-pulse');
-      };
-      recognition.start();
-    }
-
-    function renderAllergenChips(containerId, selected = []) {
-      const chosen = new Set(selected);
-      document.getElementById(containerId).innerHTML = ALLERGENS.map(a => `
+function renderAllergenChips(containerId, selected = []) {
+  const chosen = new Set(selected);
+  const el = document.getElementById(containerId);
+  if (!el) return;
+  el.innerHTML = ALLERGENS.map(a => `
     <label class="cursor-pointer select-none">
       <input type="checkbox" value="${a}" ${chosen.has(a) ? 'checked' : ''} class="peer sr-only" />
       <span class="inline-block px-2.5 py-1 rounded-full text-xs border border-slate-700 bg-slate-950 text-slate-300 peer-checked:bg-rose-950 peer-checked:border-rose-600 peer-checked:text-rose-200">${a.replace('_', ' ')}</span>
     </label>
   `).join('');
-    }
+}
 
-    function getSelectedAllergens(containerId) {
-      return [...document.querySelectorAll(`#${containerId} input:checked`)].map(el => el.value);
-    }
+function getSelectedAllergens(containerId) {
+  return [...document.querySelectorAll(`#${containerId} input:checked`)].map(el => el.value);
+}
 
-    function esc(s) {
-      return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+async function api(path, opts = {}) {
+  const headers = { 'Content-Type': 'application/json', ...(opts.headers || {}) };
+  if (token) headers['Authorization'] = `Bearer ${token}`;
+  const res = await fetch(path, { ...opts, headers });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    let msg = `HTTP ${res.status}`;
+    if (Array.isArray(data.detail)) {
+      msg = data.detail.map(e => (e.msg || '').replace(/^Value error,\s*/i, '')).join('; ');
+    } else if (data.detail && data.detail.message) {
+      msg = data.detail.message;
+    } else if (typeof data.detail === 'string') {
+      msg = data.detail;
     }
+    throw new Error(msg);
+  }
+  return data;
+}
 
-    async function api(path, opts = {}) {
-      const headers = { 'Content-Type': 'application/json', ...(opts.headers || {}) };
-      if (token) headers['Authorization'] = `Bearer ${token}`;
-      const res = await fetch(path, { ...opts, headers });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) {
-        let msg = `HTTP ${res.status}`;
-        if (Array.isArray(data.detail)) {
-          msg = data.detail.map(e => (e.msg || '').replace(/^Value error,\s*/i, '')).join('; ');
-        } else if (data.detail?.message) {
-          msg = data.detail.message;
-        } else if (typeof data.detail === 'string') {
-          msg = data.detail;
-        }
-        throw new Error(msg);
-      }
-      return data;
-    }
+function switchAuthTab(tab) {
+  const isLogin = tab === 'login';
+  document.getElementById('loginForm').classList.toggle('hidden', !isLogin);
+  document.getElementById('signupForm').classList.toggle('hidden', isLogin);
+  document.getElementById('tabLogin').className = `flex-1 py-2 text-sm font-medium rounded-md ${isLogin ? 'bg-orange-500 text-slate-950' : 'text-slate-400'}`;
+  document.getElementById('tabSignup').className = `flex-1 py-2 text-sm font-medium rounded-md ${!isLogin ? 'bg-orange-500 text-slate-950' : 'text-slate-400'}`;
+  document.getElementById('authErr').textContent = '';
+}
 
-    function switchAuthTab(tab) {
-      const isLogin = tab === 'login';
-      document.getElementById('loginForm').classList.toggle('hidden', !isLogin);
-      document.getElementById('signupForm').classList.toggle('hidden', isLogin);
-      document.getElementById('tabLogin').className = `flex-1 py-2 text-sm font-medium rounded-md ${isLogin ? 'bg-orange-500 text-slate-950' : 'text-slate-400'}`;
-      document.getElementById('tabSignup').className = `flex-1 py-2 text-sm font-medium rounded-md ${!isLogin ? 'bg-orange-500 text-slate-950' : 'text-slate-400'}`;
-    }
+async function handleLogin(e) {
+  e.preventDefault();
+  document.getElementById('authErr').textContent = '';
+  try {
+    const res = await api('/api/auth/login', {
+      method: 'POST',
+      body: JSON.stringify({
+        email: document.getElementById('loginEmail').value,
+        password: document.getElementById('loginPass').value
+      })
+    });
+    await onSignedIn(res.token);
+  } catch (err) {
+    document.getElementById('authErr').textContent = err.message;
+  }
+}
 
-    async function handleLogin(e) {
-      e.preventDefault();
-      document.getElementById('authErr').textContent = '';
-      try {
-        const res = await api('/api/auth/login', {
-          method: 'POST',
-          body: JSON.stringify({ email: loginEmail.value, password: loginPass.value })
-        });
-        onSignedIn(res.token);
-      } catch (err) { document.getElementById('authErr').textContent = err.message; }
-    }
+async function handleSignup(e) {
+  e.preventDefault();
+  document.getElementById('authErr').textContent = '';
+  try {
+    const res = await api('/api/auth/signup', {
+      method: 'POST',
+      body: JSON.stringify({
+        email: document.getElementById('suEmail').value,
+        password: document.getElementById('suPass').value,
+        city: document.getElementById('suCity').value,
+        diet: document.getElementById('suDiet').value,
+        address: document.getElementById('suAddress').value,
+        budget: Number(document.getElementById('suBudget').value) || 500,
+        allergens: getSelectedAllergens('suAllergenChips')
+      })
+    });
+    await onSignedIn(res.token);
+  } catch (err) {
+    document.getElementById('authErr').textContent = err.message;
+  }
+}
 
-    async function handleSignup(e) {
-      e.preventDefault();
-      document.getElementById('authErr').textContent = '';
-      const allergens = getSelectedAllergens('suAllergenChips');
-      try {
-        const res = await api('/api/auth/signup', {
-          method: 'POST',
-          body: JSON.stringify({
-            email: suEmail.value, password: suPass.value, city: suCity.value,
-            diet: suDiet.value, address: suAddress.value, budget: Number(suBudget.value) || 500, allergens
-          })
-        });
-        onSignedIn(res.token);
-      } catch (err) { document.getElementById('authErr').textContent = err.message; }
-    }
+async function quickDemo(cfg) {
+  document.getElementById('authErr').textContent = '';
+  try {
+    const res = await api('/api/eval/token', { method: 'POST', body: JSON.stringify(cfg) });
+    await onSignedIn(res.token);
+  } catch (err) {
+    document.getElementById('authErr').textContent = err.message;
+  }
+}
 
-    async function quickDemo(cfg) {
-      document.getElementById('authErr').textContent = '';
-      try {
-        const res = await api('/api/eval/token', { method: 'POST', body: JSON.stringify(cfg) });
-        onSignedIn(res.token);
-      } catch (err) { document.getElementById('authErr').textContent = err.message; }
-    }
+async function onSignedIn(newToken) {
+  token = newToken;
+  localStorage.setItem(STATE_KEYS.token, token);
+  chatHistory = [];
+  confirmationState = null;
+  pendingConfirmation = null;
+  lastSeenOrderStatus = {};
+  persistChat();
+  await bootApp();
+}
 
-    async function onSignedIn(newToken) {
-      token = newToken;
-      localStorage.setItem(STATE_KEYS.token, token);
-      history = [];
-      confirmationState = null;
-      pendingConfirmation = null;
-      persistChat();
-      await bootApp();
-    }
+async function logout() {
+  try { await api('/api/auth/logout', { method: 'POST' }); } catch {}
+  stopAllOrderStreams();
+  if (window.speechSynthesis) window.speechSynthesis.cancel();
+  if (isListening && recognition) recognition.stop();
+  lastSeenOrderStatus = {};
+  token = '';
+  profile = null;
+  chatHistory = [];
+  confirmationState = null;
+  pendingConfirmation = null;
+  localStorage.clear();
+  if (pollTimer) clearInterval(pollTimer);
+  document.getElementById('appView').classList.add('hidden');
+  document.getElementById('userBar').classList.add('hidden');
+  document.getElementById('authView').classList.remove('hidden');
+  renderAllergenChips('suAllergenChips', []);
+}
 
-    async function logout() {
-      try { await api('/api/auth/logout', { method: 'POST' }); } catch { }
-      stopAllOrderStreams();
-      if (window.speechSynthesis) window.speechSynthesis.cancel();
-      if (isListening && recognition) recognition.stop();
-      lastSeenOrderStatus = {};
-      token = '';
-      profile = null;
-      history = [];
-      confirmationState = null;
-      pendingConfirmation = null;
-      localStorage.clear();
-      if (pollTimer) clearInterval(pollTimer);
-      document.getElementById('appView').classList.add('hidden');
-      document.getElementById('userBar').classList.add('hidden');
-      document.getElementById('authView').classList.remove('hidden');
-    }
+function resetChat() {
+  chatHistory = [];
+  confirmationState = null;
+  pendingConfirmation = null;
+  persistChat();
+  renderChat();
+  renderConfirmBar();
+}
 
-    function resetChat() {
-      history = [];
-      confirmationState = null;
-      pendingConfirmation = null;
-      persistChat();
-      renderChat();
-      renderConfirmBar();
-    }
+function persistChat() {
+  localStorage.setItem(STATE_KEYS.history, JSON.stringify(chatHistory));
+  localStorage.setItem(STATE_KEYS.cstate, JSON.stringify(confirmationState));
+}
 
-    function persistChat() {
-      localStorage.setItem(STATE_KEYS.history, JSON.stringify(history));
-      localStorage.setItem(STATE_KEYS.cstate, JSON.stringify(confirmationState));
-    }
+async function bootApp() {
+  renderAllergenChips('suAllergenChips', []);
+  if (!token) return;
+  try {
+    profile = await api('/api/profile');
+  } catch {
+    return logout();
+  }
+  document.getElementById('authView').classList.add('hidden');
+  document.getElementById('appView').classList.remove('hidden');
+  document.getElementById('userBar').classList.remove('hidden');
+  renderProfileBadges();
+  renderChat();
+  renderConfirmBar();
+  await refreshCartAndOrders();
+  if (pollTimer) clearInterval(pollTimer);
+  pollTimer = setInterval(refreshCartAndOrders, 8000);
+}
 
-    async function bootApp() {
-      if (!token) return;
-      try {
-        profile = await api('/api/profile');
-      } catch {
-        return logout();
-      }
-      document.getElementById('authView').classList.add('hidden');
-      document.getElementById('appView').classList.remove('hidden');
-      document.getElementById('userBar').classList.remove('hidden');
-      renderProfileBadges();
-      renderChat();
-      renderConfirmBar();
-      await refreshCartAndOrders();
-      if (pollTimer) clearInterval(pollTimer);
-      pollTimer = setInterval(refreshCartAndOrders, 8000);
-    }
-
-    function renderProfileBadges() {
-      if (!profile) return;
-      const al = profile.allergens.length ? `No ${profile.allergens.join(', ')}` : 'No allergies';
-      document.getElementById('profileBadges').innerHTML = `
+function renderProfileBadges() {
+  if (!profile) return;
+  const al = (profile.allergens && profile.allergens.length) ? `No ${profile.allergens.join(', ')}` : 'No allergies';
+  document.getElementById('profileBadges').innerHTML = `
     <span class="px-2 py-1 rounded bg-slate-800 text-slate-200">${esc(profile.city)}</span>
     <span class="px-2 py-1 rounded bg-emerald-950 text-emerald-300 border border-emerald-800">${esc(profile.diet)}</span>
     <span class="px-2 py-1 rounded bg-rose-950 text-rose-300 border border-rose-800">${esc(al)}</span>
     <span class="px-2 py-1 rounded bg-slate-800 text-amber-300">Rs ${esc(profile.budget)}</span>
   `;
-    }
+}
 
-    function openProfileModal() {
-      prCity.value = profile.city;
-      prDiet.value = profile.diet;
-      prAddress.value = profile.address;
-      getSelectedAllergens('suAllergenChips');
-      prBudget.value = profile.budget;
-      prErr.textContent = '';
-      profileModal.classList.remove('hidden');
-    }
-    function closeProfileModal() { profileModal.classList.add('hidden'); }
+function openProfileModal() {
+  document.getElementById('prCity').value = profile.city;
+  document.getElementById('prDiet').value = profile.diet;
+  document.getElementById('prAddress').value = profile.address;
+  renderAllergenChips('prAllergenChips', profile.allergens || []);
+  document.getElementById('prBudget').value = profile.budget;
+  document.getElementById('prErr').textContent = '';
+  document.getElementById('profileModal').classList.remove('hidden');
+}
 
-    async function saveProfile() {
-      prErr.textContent = '';
-      try {
-        profile = await api('/api/profile', {
-          method: 'PATCH',
-          body: JSON.stringify({
-            city: prCity.value, diet: prDiet.value, address: prAddress.value,
-            budget: Number(prBudget.value),
-            allergens: getSelectedAllergens('prAllergenChips')
-          })
-        });
-        renderProfileBadges();
-        closeProfileModal();
-      } catch (err) { prErr.textContent = err.message; }
-    }
+function closeProfileModal() {
+  document.getElementById('profileModal').classList.add('hidden');
+}
 
-    function renderChat() {
-      const log = document.getElementById('chatLog');
-      if (!history.length) {
-        log.innerHTML = `<div class="text-center py-12 text-slate-400 text-sm">
+async function saveProfile() {
+  document.getElementById('prErr').textContent = '';
+  try {
+    profile = await api('/api/profile', {
+      method: 'PATCH',
+      body: JSON.stringify({
+        city: document.getElementById('prCity').value,
+        diet: document.getElementById('prDiet').value,
+        address: document.getElementById('prAddress').value,
+        budget: Number(document.getElementById('prBudget').value),
+        allergens: getSelectedAllergens('prAllergenChips')
+      })
+    });
+    renderProfileBadges();
+    closeProfileModal();
+  } catch (err) {
+    document.getElementById('prErr').textContent = err.message;
+  }
+}
+
+function renderChat() {
+  const log = document.getElementById('chatLog');
+  if (!chatHistory.length) {
+    log.innerHTML = `<div class="text-center py-12 text-slate-400 text-sm">
       <p class="text-slate-200 font-medium mb-1">Hi! I'm Genie.</p>
       <p class="text-xs">Try: "Something spicy and veg under 300 that arrives in 30 minutes", "Order my usual", or click 🎤</p>
     </div>`;
-        return;
-      }
-      log.innerHTML = history.map(m => {
-        if (m.role === 'order_update') {
-          return `
+    return;
+  }
+  log.innerHTML = chatHistory.map(m => {
+    if (m.role === 'order_update') {
+      return `
         <div class="flex justify-center">
           <div class="max-w-[90%] w-full rounded-xl px-3.5 py-2 text-xs bg-emerald-950/60 border border-emerald-700/60 text-emerald-200 flex items-center justify-between gap-2">
             <span>🛵 <strong>Live Order Update</strong> • ${esc(m.content)}</span>
             <span class="px-2 py-0.5 rounded bg-emerald-900 text-emerald-100 font-semibold text-[10px]">${esc(m.status)}</span>
           </div>
         </div>`;
-        }
-        const isUser = m.role === 'user';
-        const traceHtml = (m.tool_trace && m.tool_trace.length) ? `
+    }
+    const isUser = m.role === 'user';
+    const traceHtml = (m.tool_trace && m.tool_trace.length) ? `
       <details class="mt-2 bg-slate-950/80 border border-slate-800 rounded-lg p-2 text-[11px]">
-        <summary class="cursor-pointer text-slate-400 font-medium">MCP Tool Trace (${m.tool_trace.length} call${m.tool_trace.length > 1 ? 's' : ''}) ${m.usage?.model ? '• ' + esc(m.usage.provider + '/' + m.usage.model) + ' • ' + (m.usage.total_tokens || 0) + ' tok' : ''}</summary>
+        <summary class="cursor-pointer text-slate-400 font-medium">MCP Tool Trace (${m.tool_trace.length} call${m.tool_trace.length > 1 ? 's' : ''}) ${m.usage && m.usage.model ? '• ' + esc(m.usage.provider + '/' + m.usage.model) + ' • ' + (m.usage.total_tokens || 0) + ' tok' : ''}</summary>
         <div class="mt-2 space-y-1.5">
           ${m.tool_trace.map(t => `
             <div class="p-1.5 rounded bg-slate-900 border ${t.ok ? 'border-slate-800' : 'border-rose-800/70'}">
@@ -569,164 +412,133 @@
             </div>`).join('')}
         </div>
       </details>` : '';
-        return `
+    return `
       <div class="flex ${isUser ? 'justify-end' : 'justify-start'}">
         <div class="max-w-[85%] rounded-2xl px-4 py-2.5 text-sm whitespace-pre-wrap ${isUser ? 'bg-orange-500 text-slate-950 font-medium' : 'bg-slate-800 text-slate-100'}">${esc(m.content)}${traceHtml}</div>
       </div>`;
-      }).join('');
-      log.scrollTop = log.scrollHeight;
-    }
-    const log = document.getElementById('chatLog');
-    if (!history.length) {
-      log.innerHTML = `<div class="text-center py-12 text-slate-400 text-sm">
-      <p class="text-slate-200 font-medium mb-1">Hi! I'm Genie.</p>
-      <p class="text-xs">Try: "Something spicy and veg under 300 that arrives in 30 minutes" or "Show desserts under 200"</p>
-    </div>`;
-      return;
-    }
-    log.innerHTML = history.map(m => {
-      const isUser = m.role === 'user';
-      const traceHtml = (m.tool_trace && m.tool_trace.length) ? `
-      <details class="mt-2 bg-slate-950/80 border border-slate-800 rounded-lg p-2 text-[11px]">
-        <summary class="cursor-pointer text-slate-400 font-medium">MCP Tool Trace (${m.tool_trace.length} call${m.tool_trace.length > 1 ? 's' : ''}) ${m.usage?.model ? '• ' + esc(m.usage.provider + '/' + m.usage.model) + ' • ' + (m.usage.total_tokens || 0) + ' tok' : ''}</summary>
-        <div class="mt-2 space-y-1.5">
-          ${m.tool_trace.map(t => `
-            <div class="p-1.5 rounded bg-slate-900 border ${t.ok ? 'border-slate-800' : 'border-rose-800/70'}">
-              <div class="flex justify-between font-mono">
-                <span class="${t.ok ? 'text-emerald-400' : 'text-rose-400'}">${esc(t.name)}</span>
-                <span class="text-slate-500">${esc(t.latency_ms)} ms</span>
-              </div>
-              <div class="text-slate-400 truncate">args: ${esc(JSON.stringify(t.arguments))}</div>
-              <div class="text-slate-300">${esc(t.summary)}</div>
-            </div>`).join('')}
-        </div>
-      </details>` : '';
-      return `
-      <div class="flex ${isUser ? 'justify-end' : 'justify-start'}">
-        <div class="max-w-[85%] rounded-2xl px-4 py-2.5 text-sm whitespace-pre-wrap ${isUser ? 'bg-orange-500 text-slate-950 font-medium' : 'bg-slate-800 text-slate-100'}">${esc(m.content)}${traceHtml}</div>
-      </div>`;
-    }).join('');
-    log.scrollTop = log.scrollHeight;
+  }).join('');
+  log.scrollTop = log.scrollHeight;
+}
 
-    function renderConfirmBar() {
-      const bar = document.getElementById('confirmBar');
-      if (!pendingConfirmation || !confirmationState) {
-        bar.classList.add('hidden');
-        return;
-      }
-      bar.classList.remove('hidden');
-      const btn = document.getElementById('confirmBtn');
-      if (pendingConfirmation.awaiting_second_confirmation) {
-        document.getElementById('confirmText').textContent =
-          `High-value order (Rs ${pendingConfirmation.total_amount ?? '?'} > Rs 2,000) — Second confirmation required`;
-        btn.textContent = 'Yes, Confirm High-Value Order';
-      } else {
-        document.getElementById('confirmText').textContent =
-          `Ready to order from ${pendingConfirmation.restaurant_name || 'restaurant'} • Rs ${pendingConfirmation.total_amount ?? '?'} • ETA ${pendingConfirmation.eta_minutes ?? '?'} min`;
-        btn.textContent = 'Confirm & Place Order';
-      }
-    }
+function renderConfirmBar() {
+  const bar = document.getElementById('confirmBar');
+  if (!pendingConfirmation || !confirmationState) {
+    bar.classList.add('hidden');
+    return;
+  }
+  bar.classList.remove('hidden');
+  const btn = document.getElementById('confirmBtn');
+  if (pendingConfirmation.awaiting_second_confirmation) {
+    document.getElementById('confirmText').textContent =
+      `High-value order (Rs ${pendingConfirmation.total_amount ?? '?'} > Rs 2,000) — Second confirmation required`;
+    btn.textContent = 'Yes, Confirm High-Value Order';
+  } else {
+    document.getElementById('confirmText').textContent =
+      `Ready to order from ${pendingConfirmation.restaurant_name || 'restaurant'} • Rs ${pendingConfirmation.total_amount ?? '?'} • ETA ${pendingConfirmation.eta_minutes ?? '?'} min`;
+    btn.textContent = 'Confirm & Place Order';
+  }
+}
 
-    async function sendConfirmAction() {
-      if (!confirmationState || busy) return;
-      const actionType = pendingConfirmation?.awaiting_second_confirmation ? 'confirm_high_value' : 'confirm';
-      const label = actionType === 'confirm_high_value' ? 'Yes, I confirm the high-value order' : 'Yes, confirm and place the order';
-      await sendMessage(label, { type: actionType, confirmation_id: confirmationState.confirmation_id });
-    }
+async function sendConfirmAction() {
+  if (!confirmationState || busy) return;
+  const actionType = (pendingConfirmation && pendingConfirmation.awaiting_second_confirmation) ? 'confirm_high_value' : 'confirm';
+  const label = actionType === 'confirm_high_value' ? 'Yes, I confirm the high-value order' : 'Yes, confirm and place the order';
+  await sendMessage(label, { type: actionType, confirmation_id: confirmationState.confirmation_id });
+}
 
-    function handleSend(e) {
-      e.preventDefault();
-      const text = chatInput.value.trim();
-      if (!text || busy) return;
-      chatInput.value = '';
-      sendMessage(text, null);
-    }
+function handleSend(e) {
+  e.preventDefault();
+  const input = document.getElementById('chatInput');
+  const text = input.value.trim();
+  if (!text || busy) return;
+  input.value = '';
+  sendMessage(text, null);
+}
 
-    async function sendMessage(text, action = null) {
-      if (busy) return;
-      busy = true;
-      sendBtn.disabled = true;
+async function sendMessage(text, action = null) {
+  if (busy) return;
+  busy = true;
+  document.getElementById('sendBtn').disabled = true;
 
-      const priorHistory = history
-        .filter(m => m.role === 'user' || m.role === 'assistant')
-        .map(m => ({ role: m.role, content: m.content }));
-      history.push({ role: 'user', content: text });
-      const assistantEntry = { role: 'assistant', content: '...', tool_trace: [], usage: null };
-      history.push(assistantEntry);
-      renderChat();
+  const priorHistory = chatHistory
+    .filter(m => m.role === 'user' || m.role === 'assistant')
+    .map(m => ({ role: m.role, content: m.content }));
+  chatHistory.push({ role: 'user', content: text });
+  const assistantEntry = { role: 'assistant', content: '...', tool_trace: [], usage: null };
+  chatHistory.push(assistantEntry);
+  renderChat();
 
-      try {
-        // POST SSE using fetch + ReadableStream reader (EventSource only supports GET).
-        const res = await fetch('/api/chat/stream', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
-          body: JSON.stringify({
-            message: text,
-            history: priorHistory,
-            confirmation_state: confirmationState,
-            action
-          })
-        });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  try {
+    const res = await fetch('/api/chat/stream', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+      body: JSON.stringify({
+        message: text,
+        history: priorHistory,
+        confirmation_state: confirmationState,
+        action
+      })
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
 
-        const reader = res.body.getReader();
-        const decoder = new TextDecoder();
-        let buffer = '';
-        let streamedText = '';
+    const reader = res.body.getReader();
+    const decoder = new TextDecoder();
+    let buffer = '';
+    let streamedText = '';
 
-        while (true) {
-          const { value, done } = await reader.read();
-          if (done) break;
-          buffer += decoder.decode(value, { stream: true });
-          const parts = buffer.split('\n\n');
-          buffer = parts.pop() || '';
-          for (const part of parts) {
-            const line = part.trim();
-            if (!line.startsWith('data:')) continue;
-            const ev = JSON.parse(line.slice(5).trim());
-            if (ev.type === 'status' && !streamedText) {
-              assistantEntry.content = ev.message;
-              renderChat();
-            } else if (ev.type === 'tool_end') {
-              assistantEntry.tool_trace.push(ev);
-              renderChat();
-            } else if (ev.type === 'delta') {
-              streamedText += ev.text;
-              assistantEntry.content = streamedText;
-              renderChat();
-            } else if (ev.type === 'done') {
-              assistantEntry.content = ev.reply;
-              assistantEntry.tool_trace = ev.tool_trace || assistantEntry.tool_trace;
-              assistantEntry.usage = ev.usage;
-              confirmationState = ev.confirmation_state || null;
-              pendingConfirmation = ev.pending_confirmation || null;
-              if (ev.cart) renderCart(ev.cart);
-              if (ev.reply) speakText(ev.reply);
-              if (ev.latest_order && ev.latest_order.id && ev.latest_order.status === 'PLACED') {
-                startOrderStream(ev.latest_order.id);
-              }
-            }
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      buffer += decoder.decode(value, { stream: true });
+      const parts = buffer.split('\n\n');
+      buffer = parts.pop() || '';
+      for (const part of parts) {
+        const line = part.trim();
+        if (!line.startsWith('data:')) continue;
+        const ev = JSON.parse(line.slice(5).trim());
+        if (ev.type === 'status' && !streamedText) {
+          assistantEntry.content = ev.message;
+          renderChat();
+        } else if (ev.type === 'tool_end') {
+          assistantEntry.tool_trace.push(ev);
+          renderChat();
+        } else if (ev.type === 'delta') {
+          streamedText += ev.text;
+          assistantEntry.content = streamedText;
+          renderChat();
+        } else if (ev.type === 'done') {
+          assistantEntry.content = ev.reply;
+          assistantEntry.tool_trace = ev.tool_trace || assistantEntry.tool_trace;
+          assistantEntry.usage = ev.usage;
+          confirmationState = ev.confirmation_state || null;
+          pendingConfirmation = ev.pending_confirmation || null;
+          if (ev.cart) renderCart(ev.cart);
+          if (ev.reply) speakText(ev.reply);
+          if (ev.latest_order && ev.latest_order.id && ev.latest_order.status === 'PLACED') {
+            startOrderStream(ev.latest_order.id);
           }
         }
-      } catch (err) {
-        assistantEntry.content = `Error: ${err.message}`;
-      } finally {
-        persistChat();
-        renderChat();
-        renderConfirmBar();
-        await refreshCartAndOrders();
-        busy = false;
-        sendBtn.disabled = false;
       }
     }
+  } catch (err) {
+    assistantEntry.content = `Error: ${err.message}`;
+  } finally {
+    persistChat();
+    renderChat();
+    renderConfirmBar();
+    await refreshCartAndOrders();
+    busy = false;
+    document.getElementById('sendBtn').disabled = false;
+  }
+}
 
-    function renderCart(cart) {
-      const el = document.getElementById('cartPanel');
-      if (!cart || !cart.items || !cart.items.length) {
-        el.innerHTML = '<p class="text-slate-500">Cart is empty.</p>';
-        return;
-      }
-      el.innerHTML = `
+function renderCart(cart) {
+  const el = document.getElementById('cartPanel');
+  if (!cart || !cart.items || !cart.items.length) {
+    el.innerHTML = '<p class="text-slate-500">Cart is empty.</p>';
+    return;
+  }
+  el.innerHTML = `
     <div class="font-medium text-slate-200 mb-2">${esc(cart.restaurant_name)} <span class="text-slate-500">(${esc(cart.restaurant_id)})</span></div>
     <div class="space-y-1.5 mb-3">
       ${cart.items.map(i => `<div class="flex justify-between"><span>${esc(i.quantity)}x ${esc(i.name)}</span><span class="text-slate-200">Rs ${esc(i.line_total)}</span></div>`).join('')}
@@ -734,32 +546,91 @@
     <div class="pt-2 border-t border-slate-800 flex justify-between font-semibold text-slate-100">
       <span>Total • ETA ${esc(cart.eta_minutes)}m</span><span>Rs ${esc(cart.total_amount)}</span>
     </div>`;
-    }
+}
 
-    const STEPS = ['PLACED', 'ACCEPTED', 'PREPARING', 'OUT_FOR_DELIVERY', 'DELIVERED'];
+function pushOrderUpdateToChat(order) {
+  if (!order || !order.id || !order.status) return;
+  if (lastSeenOrderStatus[order.id] === order.status) return;
+  lastSeenOrderStatus[order.id] = order.status;
+  const note = STATUS_COPY[order.status] || order.status;
+  const msg = `${order.restaurant_name || 'Restaurant'} (${order.id.slice(0, 8)}): ${note}`;
+  chatHistory.push({ role: 'order_update', status: order.status, content: msg });
+  persistChat();
+  renderChat();
+  speakText(`Order update from ${order.restaurant_name || 'Twiggy'}: ${note}`);
+}
 
-    async function cancelOrderFromUI(orderId) {
-      try {
-        await api(`/api/orders/${orderId}/cancel`, { method: 'POST' });
-        await refreshCartAndOrders();
-      } catch (err) { alert(err.message); }
-    }
-
-    async function refreshCartAndOrders() {
-      if (!token) return;
-      try {
-        const [cart, orders] = await Promise.all([api('/api/cart'), api('/api/orders?limit=5')]);
-        renderCart(cart);
-        const el = document.getElementById('ordersPanel');
-        if (!orders.length) {
-          el.innerHTML = '<p class="text-slate-500">No orders placed yet.</p>';
-          return;
+async function startOrderStream(orderId) {
+  if (!token || !orderId || activeTrackControllers[orderId]) return;
+  const ctrl = new AbortController();
+  activeTrackControllers[orderId] = ctrl;
+  try {
+    let terminal = false;
+    while (!terminal && !ctrl.signal.aborted && token) {
+      const res = await fetch(`/api/orders/${encodeURIComponent(orderId)}/stream?interval=2&max_seconds=25`, {
+        headers: { 'Authorization': `Bearer ${token}` },
+        signal: ctrl.signal
+      });
+      if (!res.ok) break;
+      const reader = res.body.getReader();
+      const decoder = new TextDecoder();
+      let buf = '';
+      while (true) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        buf += decoder.decode(value, { stream: true });
+        const parts = buf.split('\n\n');
+        buf = parts.pop() || '';
+        for (const part of parts) {
+          const line = part.trim();
+          if (!line.startsWith('data:')) continue;
+          const ev = JSON.parse(line.slice(5).trim());
+          if (ev.type === 'order_status' && ev.order) {
+            pushOrderUpdateToChat(ev.order);
+            refreshCartAndOrders();
+            if (ev.order.status === 'DELIVERED' || ev.order.status === 'CANCELLED') terminal = true;
+          } else if (ev.type === 'stream_end' && ev.terminal) {
+            terminal = true;
+          }
         }
-        el.innerHTML = orders.map(o => {
-          const idx = STEPS.indexOf(o.status);
-          const pct = o.status === 'CANCELLED' ? 100 : Math.max(12, ((idx + 1) / STEPS.length) * 100);
-          const barColor = o.status === 'CANCELLED' ? 'bg-rose-500' : (o.status === 'DELIVERED' ? 'bg-emerald-500' : 'bg-orange-500');
-          return `
+      }
+      if (!terminal) await new Promise(r => setTimeout(r, 800));
+    }
+  } catch {}
+  finally {
+    delete activeTrackControllers[orderId];
+  }
+}
+
+function stopAllOrderStreams() {
+  Object.values(activeTrackControllers).forEach(c => c.abort());
+  activeTrackControllers = {};
+}
+
+async function cancelOrderFromUI(orderId) {
+  try {
+    await api(`/api/orders/${orderId}/cancel`, { method: 'POST' });
+    await refreshCartAndOrders();
+  } catch (err) {
+    alert(err.message);
+  }
+}
+
+async function refreshCartAndOrders() {
+  if (!token) return;
+  try {
+    const [cart, orders] = await Promise.all([api('/api/cart'), api('/api/orders?limit=5')]);
+    renderCart(cart);
+    const el = document.getElementById('ordersPanel');
+    if (!orders.length) {
+      el.innerHTML = '<p class="text-slate-500">No orders placed yet.</p>';
+      return;
+    }
+    el.innerHTML = orders.map(o => {
+      const idx = STEPS.indexOf(o.status);
+      const pct = o.status === 'CANCELLED' ? 100 : Math.max(12, ((idx + 1) / STEPS.length) * 100);
+      const barColor = o.status === 'CANCELLED' ? 'bg-rose-500' : (o.status === 'DELIVERED' ? 'bg-emerald-500' : 'bg-orange-500');
+      return `
         <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 space-y-2">
           <div class="flex justify-between items-center">
             <span class="font-medium text-slate-200">${esc(o.restaurant_name)}</span>
@@ -771,17 +642,84 @@
           <div class="flex justify-between items-center text-[11px] text-slate-400">
             <span>Rs ${esc(o.total_amount)} • ETA ${esc(o.eta_minutes)}m</span>
             <div class="flex gap-2">
-              ${(o.status !== 'DELIVERED' && o.status !== 'CANCELLED') ? `<button onclick="startOrderStream('${esc(o.id)}')" class="text-emerald-400 hover:underline">Track in Chat</button>` : ''}
-              ${o.can_cancel ? `<button onclick="cancelOrderFromUI('${esc(o.id)}')" class="text-rose-400 hover:underline">Cancel</button>` : ''}
+              ${(o.status !== 'DELIVERED' && o.status !== 'CANCELLED') ? `<button type="button" onclick="startOrderStream('${esc(o.id)}')" class="text-emerald-400 hover:underline">Track in Chat</button>` : ''}
+              ${o.can_cancel ? `<button type="button" onclick="cancelOrderFromUI('${esc(o.id)}')" class="text-rose-400 hover:underline">Cancel</button>` : ''}
             </div>
           </div>
         </div>`;
-        }).join('');
-      } catch { }
-    }
-    renderAllergenChips('suAllergenChips', []);
-    bootApp();
-  </script>
-</body>
+    }).join('');
+  } catch {}
+}
 
+// ---------- Bonus: Voice Ordering (Web Speech API) ----------
+function toggleTTS() {
+  ttsEnabled = !ttsEnabled;
+  const btn = document.getElementById('ttsToggleBtn');
+  btn.textContent = ttsEnabled ? 'Voice: On' : 'Voice: Off';
+  btn.classList.toggle('border-orange-500', ttsEnabled);
+  btn.classList.toggle('text-orange-300', ttsEnabled);
+  if (!ttsEnabled && window.speechSynthesis) window.speechSynthesis.cancel();
+}
+
+function speakText(text) {
+  if (!ttsEnabled || !window.speechSynthesis || !text) return;
+  window.speechSynthesis.cancel();
+  const clean = text.replace(/[*_`#]/g, '').replace(/\s+/g, ' ').trim();
+  const utter = new SpeechSynthesisUtterance(clean);
+  utter.lang = 'en-IN';
+  const voices = window.speechSynthesis.getVoices();
+  const inVoice = voices.find(v => v.lang && v.lang.toLowerCase().startsWith('en-in'));
+  if (inVoice) utter.voice = inVoice;
+  window.speechSynthesis.speak(utter);
+}
+
+function toggleVoiceInput() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) {
+    alert('Voice input requires Chrome or Edge (Web Speech API).');
+    return;
+  }
+  if (isListening && recognition) {
+    recognition.stop();
+    return;
+  }
+  if (window.speechSynthesis) window.speechSynthesis.cancel();
+
+  recognition = new SR();
+  recognition.lang = 'en-IN';
+  recognition.interimResults = true;
+  recognition.maxAlternatives = 1;
+
+  const micBtn = document.getElementById('micBtn');
+  const chatInput = document.getElementById('chatInput');
+  recognition.onstart = () => {
+    isListening = true;
+    micBtn.textContent = '⏹️';
+    micBtn.classList.add('bg-rose-600', 'animate-pulse');
+  };
+  recognition.onresult = (event) => {
+    let transcript = '';
+    for (let i = event.resultIndex; i < event.results.length; i++) {
+      transcript += event.results[i][0].transcript;
+    }
+    chatInput.value = transcript.trim();
+    const last = event.results[event.results.length - 1];
+    if (last && last.isFinal && chatInput.value.trim()) {
+      const spoken = chatInput.value.trim();
+      chatInput.value = '';
+      sendMessage(spoken, null);
+    }
+  };
+  recognition.onerror = () => { isListening = false; };
+  recognition.onend = () => {
+    isListening = false;
+    micBtn.textContent = '🎤';
+    micBtn.classList.remove('bg-rose-600', 'animate-pulse');
+  };
+  recognition.start();
+}
+
+bootApp();
+</script>
+</body>
 </html>
